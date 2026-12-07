@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ClipMaker</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ClipMaker">
+<meta name="theme-color" content="#14052e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#14052e;--panel:#2a0d5c;--panel2:#3a1478;--ink:#f4eeff;--mute:#c4b2ee;--cyan:#7ff6ff;--pink:#ff5fd2;--gold:#ffd447}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 60% at 100% 0,#5b1a9e 0,transparent 60%),var(--bg);color:var(--ink);
+ font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px);min-height:100vh}
+h1{margin:6px 0 2px;font-size:34px;color:var(--cyan);text-shadow:0 0 14px #22e6ff,0 0 30px #c93bff;letter-spacing:.02em}
+h2{font-size:19px;margin:26px 0 10px}
+p,.mute{color:var(--mute);margin:4px 0}
+.card{background:var(--panel);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 0 0 1px #ffffff12}
+input,select{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid #ffffff22;background:#1b0840;color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 5px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{font:700 16px -apple-system,system-ui;border:0;border-radius:12px;padding:14px;width:100%;margin-top:10px;color:#fff;cursor:pointer;min-height:48px}
+.go{background:linear-gradient(90deg,#8a2be2,var(--pink));box-shadow:0 0 18px #ff5fd255}
+.ghost{background:var(--panel2);color:#ffd6f5}
+.save{background:linear-gradient(90deg,#00b3c8,#7ff6ff);color:#10042a}
+.del{background:#5a1030}
+.small{white-space:nowrap;flex:none;padding:9px 12px;min-height:38px;font-size:14px;width:auto;margin:0}
+button:disabled{opacity:.55}
+video{width:100%;border-radius:12px;background:#000;margin-top:10px;max-height:60vh}
+.clip b{display:block}.clip small{color:var(--mute)}
+.status{display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);flex:none}
+.dot.ok{background:#4dffa6;box-shadow:0 0 10px #4dffa6}.dot.bad{background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
+.dot.run{animation:p 1.2s infinite}@keyframes p{50%{opacity:.3}}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#10042a;border:1px solid var(--cyan);
+ border-radius:14px;padding:14px;text-align:center;transform:translateY(150%);transition:.3s;visibility:hidden}
+.toast.show{transform:none;visibility:visible}
+ol{padding-left:20px;color:var(--mute)}ol li{margin:6px 0}
+a{color:var(--cyan)}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hidden{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>ClipMaker</h1><button class="ghost small" id="gear" aria-label="Settings">Settings</button></div>
+<p>Paste a Twitch VOD link and get vertical clips with captions.</p>
+
+<!-- SETUP -->
+<section id="setup" class="hidden">
+  <h2>One-time setup</h2>
+  <div class="card">
+    <ol>
+      <li>In Safari, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub &rarr; new fine-grained token</a> (sign in if asked).</li>
+      <li>Name it <b>ClipMaker</b>. Set expiration to 1 year.</li>
+      <li>Repository access: <b>Only select repositories</b> &rarr; pick your clips repo.</li>
+      <li>Permissions &rarr; Repository: <b>Actions: Read and write</b> and <b>Contents: Read and write</b>.</li>
+      <li>Tap <b>Generate token</b>, copy it, and paste it below.</li>
+    </ol>
+    <label for="owner">GitHub username</label><input id="owner" autocapitalize="off" autocorrect="off">
+    <label for="repo">Clips repo</label><input id="repo" value="clipmaker-cloud" autocapitalize="off" autocorrect="off">
+    <label for="token">Token</label><input id="token" type="password" placeholder="github_pat_..." autocapitalize="off" autocorrect="off">
+    <button class="go" id="saveSetup">Save</button>
+    <p class="mute" style="font-size:13px;margin-top:10px">Your token stays on this phone only.</p>
+  </div>
+</section>
+
+<!-- MAIN -->
+<section id="main" class="hidden">
+  <div class="card">
+    <label for="url">Twitch VOD link</label>
+    <input id="url" inputmode="url" placeholder="https://www.twitch.tv/videos/..." autocapitalize="off" autocorrect="off">
+    <button class="ghost" id="paste">Paste link</button>
+    <div class="row">
+      <div><label for="count">Clips</label><select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+      <div><label for="length">Seconds</label><select id="length"><option>30</option><option selected>40</option><option>50</option><option>60</option></select></div>
+    </div>
+    <label for="layout">Layout</label>
+    <select id="layout"><option value="fit" selected>Full frame + blurred background</option><option value="crop">Zoomed crop</option></select>
+    <button class="go" id="make">Make clips</button>
+  </div>
+
+  <h2>Working on</h2>
+  <div id="runs"><p>Nothing running.</p></div>
+
+  <div class="hdr"><h2>Your clips</h2><button class="ghost small" id="refresh">Refresh</button></div>
+  <p style="font-size:14px">Tap <b>Get</b>, then <b>Save to Photos</b>. Once it's saved, the clip is deleted from the cloud automatically.</p>
+  <div id="clips"><p>Loading...</p></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return localStorage.getItem('cm_'+k) || ''; } catch(e){ return ''; } },
+  set(k,v){ try { localStorage.setItem('cm_'+k, v); } catch(e){} }
+};
+let cfg = { owner: store.get('owner') || 'Oplisneck', repo: store.get('repo') || 'clipmaker-cloud', token: store.get('token') };
+const API = 'https://api.github.com';
+const blobs = {};
+
+function toast(msg, ms = 3200){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
+}
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function gh(path, opts = {}){
+  const r = await fetch(API + path, { ...opts, headers: {
+    'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) } });
+  if (!r.ok && r.status !== 204) {
+    let m = r.status + ''; try { m = (await r.json()).message || m; } catch(e){}
+    throw new Error(m);
+  }
+  return r.status === 204 ? null : r;
+}
+const repoPath = () => `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+
+function showSetup(on){
+  $('setup').classList.toggle('hidden', !on);
+  $('main').classList.toggle('hidden', on);
+  $('owner').value = cfg.owner; $('repo').value = cfg.repo; $('token').value = cfg.token;
+}
+
+$('gear').onclick = () => showSetup($('setup').classList.contains('hidden'));
+$('saveSetup').onclick = async () => {
+  cfg = { owner: $('owner').value.trim(), repo: $('repo').value.trim(), token: $('token').value.trim() };
+  if (!cfg.owner || !cfg.repo || !cfg.token) return toast('Fill in all three boxes.');
+  try { await gh(repoPath()); } catch(e){ return toast('Could not reach your repo: ' + e.message, 5000); }
+  store.set('owner', cfg.owner); store.set('repo', cfg.repo); store.set('token', cfg.token);
+  toast('All set!'); showSetup(false); refresh();
+};
+
+$('paste').onclick = async () => {
+  try { $('url').value = (await navigator.clipboard.readText()).trim(); }
+  catch(e){ $('url').focus(); toast('Long-press the box and tap Paste.'); }
+};
+
+$('make').onclick = async () => {
+  const url = $('url').value.trim();
+  if (!/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d+/.test(url)) return toast('Paste a Twitch VOD link like twitch.tv/videos/123...');
+  const b = $('make'); b.disabled = true; b.textContent = 'Starting...';
+  try {
+    await gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST',
+      body: JSON.stringify({ ref: 'main', inputs: { url, count: $('count').value, length: $('length').value, layout: $('layout').value } }) });
+    toast('Started! Clips are usually ready in 15–30 minutes. You can close the app.', 5000);
+    $('url').value = '';
+    setTimeout(loadRuns, 4000);
+  } catch(e){ toast('Could not start: ' + e.message, 5000); }
+  b.disabled = false; b.textContent = 'Make clips';
+};
+
+function ago(iso){
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago';
+}
+
+async function loadRuns(){
+  try {
+    const r = await (await gh(repoPath() + '/actions/workflows/make-clips.yml/runs?per_page=5')).json();
+    const recent = (r.workflow_runs || []).filter(x => x.status !== 'completed' || Date.now() - new Date(x.updated_at) < 6 * 3600e3);
+    $('runs').innerHTML = recent.length ? recent.map(x => {
+      const running = x.status !== 'completed';
+      const ok = x.conclusion === 'success';
+      const vod = (x.display_title || '').replace('Clips for ', '');
+      const label = running ? (x.status === 'queued' ? 'Waiting to start' : 'Making clips...')
+                  : ok ? 'Done, see below' : 'Failed';
+      return `<div class="card status"><span class="dot ${running ? 'run' : ok ? 'ok' : 'bad'}"></span>
+        <div style="min-width:0"><b>${esc(label)}</b><div class="mute" style="font-size:13px;overflow-wrap:anywhere">${esc(vod)} · started ${ago(x.created_at)}</div>
+        ${!running && !ok ? `<a href="${esc(x.html_url)}" target="_blank" rel="noopener" style="font-size:13px">See what went wrong</a>` : ''}</div></div>`;
+    }).join('') : '<p>Nothing running.</p>';
+    if (recent.some(x => x.status !== 'completed')) { clearTimeout(loadRuns._h); loadRuns._h = setTimeout(() => { loadRuns(); loadClips(); }, 30000); }
+  } catch(e){ $('runs').innerHTML = `<p>Couldn't check: ${esc(e.message)}</p>`; }
+}
+
+async function loadClips(){
+  try {
+    const rels = (await (await gh(repoPath() + '/releases?per_page=30')).json()).filter(r => r.tag_name.startsWith('clips-'));
+    const withClips = rels.filter(r => r.assets.some(a => a.name.endsWith('.mp4')));
+    $('clips').innerHTML = withClips.length ? withClips.map(r => `
+      <div class="card">
+        <div class="hdr"><div style="min-width:0"><b>${esc(r.name)}</b><div class="mute" style="font-size:13px">${ago(r.created_at)}</div></div>
+          <button class="del small" data-delrel="${r.id}" data-tag="${esc(r.tag_name)}">Delete all</button></div>
+        ${r.assets.filter(a => a.name.endsWith('.mp4')).map(a => `
+          <div class="clip card" style="background:#1d0846" id="a${a.id}">
+            <b>${esc(a.name.replace(/\.mp4$/, '').replace(/_/g, ' '))}</b><small>${(a.size / 1e6).toFixed(0)} MB</small>
+            <div class="row"><button class="go" data-get="${a.id}" data-name="${esc(a.name)}" data-url="${esc(a.browser_download_url)}">Get</button>
+            <button class="del" data-delasset="${a.id}" data-rel="${r.id}" data-tag="${esc(r.tag_name)}">Don't want it</button></div>
+            <div data-slot="${a.id}"></div>
+          </div>`).join('')}
+      </div>`).join('') : '<p>No clips yet. Make some above!</p>';
+  } catch(e){ $('clips').innerHTML = `<p>Couldn't load clips: ${esc(e.message)}</p>`; }
+}
+
+async function deleteAsset(id, relId, tag, quiet){
+  await gh(repoPath() + '/releases/assets/' + id, { method: 'DELETE' });
+  const el = $('a' + id); if (el) el.remove();
+  if (blobs[id]) { URL.revokeObjectURL(blobs[id].url); delete blobs[id]; }
+  const rel = await (await gh(repoPath() + '/releases/' + relId)).json();
+  if (!rel.assets.some(a => a.name.endsWith('.mp4'))) await deleteRelease(relId, tag);
+  if (!quiet) toast('Deleted from the cloud.');
+}
+async function deleteRelease(relId, tag){
+  await gh(repoPath() + '/releases/' + relId, { method: 'DELETE' });
+  try { await gh(repoPath() + '/git/refs/tags/' + encodeURIComponent(tag), { method: 'DELETE' }); } catch(e){}
+  loadClips();
+}
+
+$('clips').addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.get) {
+    const id = b.dataset.get, slot = document.querySelector(`[data-slot="${id}"]`);
+    if (blobs[id]) return saveClip(id, b);
+    b.disabled = true; b.textContent = 'Getting...';
+    try {
+      const r = await gh(repoPath() + '/releases/assets/' + id, { headers: { Accept: 'application/octet-stream' } });
+      const blob = await r.blob();
+      const file = new File([blob], b.dataset.name, { type: 'video/mp4' });
+      blobs[id] = { file, url: URL.createObjectURL(blob) };
+      slot.innerHTML = `<video src="${blobs[id].url}" controls playsinline></video>`;
+      b.textContent = 'Save to Photos'; b.className = 'save'; b.disabled = false;
+    } catch(e){
+      // Fallback: let Safari download it directly (uses your GitHub sign-in in Safari)
+      b.disabled = false; b.textContent = 'Get';
+      toast('Opening the download in Safari instead...');
+      window.open(b.dataset.url, '_blank');
+    }
+  } else if (b.dataset.delasset) {
+    if (!confirm('Delete this clip from the cloud?')) return;
+    try { await deleteAsset(b.dataset.delasset, b.dataset.rel, b.dataset.tag); } catch(e){ toast('Delete failed: ' + e.message); }
+  } else if (b.dataset.delrel) {
+    if (!confirm('Delete every clip from this VOD from the cloud?')) return;
+    try { await deleteRelease(b.dataset.delrel, b.dataset.tag); toast('Deleted.'); } catch(e){ toast('Delete failed: ' + e.message); }
+  }
+});
+
+async function saveClip(id, b){
+  const { file } = blobs[id];
+  const card = $('a' + id);
+  const delBtn = card && card.querySelector('[data-delasset]');
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      // Shared/saved successfully: clear it from the cloud
+      await deleteAsset(id, delBtn.dataset.rel, delBtn.dataset.tag, true);
+      toast('Saved! Deleted from the cloud to keep space free.');
+    } catch(e){
+      if (e.name !== 'AbortError') toast('Could not open the share sheet: ' + e.message);
+    }
+  } else {
+    const a = document.createElement('a'); a.href = blobs[id].url; a.download = file.name; a.click();
+    toast('Downloading. Tap "Don\'t want it" afterwards to clear it from the cloud.', 5000);
+  }
+}
+
+function refresh(){ loadRuns(); loadClips(); }
+$('refresh').onclick = refresh;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg.token) refresh(); });
+
+if (cfg.owner && cfg.token) { showSetup(false); refresh(); } else showSetup(true);
+}
+</script>
+</body>
+</html>
