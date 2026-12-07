@@ -11,37 +11,46 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#14052e;--panel:#2a0d5c;--panel2:#3a1478;--ink:#f4eeff;--mute:#c4b2ee;--cyan:#7ff6ff;--pink:#ff5fd2;--gold:#ffd447}
+:root{--bg:#14052e;--panel:#2a0d5c;--panel2:#3a1478;--deep:#1d0846;--ink:#f4eeff;--mute:#c4b2ee;--cyan:#7ff6ff;--pink:#ff5fd2;--gold:#ffd447}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(120% 60% at 100% 0,#5b1a9e 0,transparent 60%),var(--bg);color:var(--ink);
- font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 30px);min-height:100vh}
+ font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 120px);min-height:100vh}
 h1{margin:6px 0 2px;font-size:34px;color:var(--cyan);text-shadow:0 0 14px #22e6ff,0 0 30px #c93bff;letter-spacing:.02em}
 h2{font-size:19px;margin:26px 0 10px}
 p,.mute{color:var(--mute);margin:4px 0}
 .card{background:var(--panel);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 0 0 1px #ffffff12}
 input,select{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid #ffffff22;background:#1b0840;color:var(--ink)}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 5px}
-.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-button{font:700 16px -apple-system,system-ui;border:0;border-radius:12px;padding:14px;width:100%;margin-top:10px;color:#fff;cursor:pointer;min-height:48px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font:700 15px -apple-system,system-ui;border:0;border-radius:12px;padding:12px 8px;width:100%;margin-top:8px;color:#fff;cursor:pointer;min-height:46px}
 .go{background:linear-gradient(90deg,#8a2be2,var(--pink));box-shadow:0 0 18px #ff5fd255}
 .ghost{background:var(--panel2);color:#ffd6f5}
-.save{background:linear-gradient(90deg,#00b3c8,#7ff6ff);color:#10042a}
-.del{background:#5a1030}
+.keep{background:linear-gradient(90deg,#00b3c8,#7ff6ff);color:#10042a}
+.post{background:linear-gradient(90deg,#ff2f6d,#ff9a3c)}
+.trash{background:#5a1030}
 .small{white-space:nowrap;flex:none;padding:9px 12px;min-height:38px;font-size:14px;width:auto;margin:0}
 button:disabled{opacity:.55}
-video{width:100%;border-radius:12px;background:#000;margin-top:10px;max-height:60vh}
-.clip b{display:block}.clip small{color:var(--mute)}
+video{width:100%;border-radius:12px;background:#000;margin-top:10px;max-height:62vh;display:block}
+.clip{background:var(--deep)}
+.clip .t{font-weight:800;font-size:17px;line-height:1.25}
+.clip .cap{font-size:14px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
+.clip .meta{font-size:12px;color:#9f8ccc;margin-top:4px}
+.sel{display:none;width:26px;height:26px;flex:none;accent-color:var(--pink)}
+.selecting .sel{display:block}
 .status{display:flex;align-items:center;gap:10px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);flex:none}
 .dot.ok{background:#4dffa6;box-shadow:0 0 10px #4dffa6}.dot.bad{background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
 .dot.run{animation:p 1.2s infinite}@keyframes p{50%{opacity:.3}}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#10042a;border:1px solid var(--cyan);
- border-radius:14px;padding:14px;text-align:center;transform:translateY(150%);transition:.3s;visibility:hidden}
+ border-radius:14px;padding:14px;text-align:center;transform:translateY(150%);transition:.3s;visibility:hidden;z-index:30}
 .toast.show{transform:none;visibility:visible}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#1a063c;border-top:1px solid #ffffff22;border-radius:22px 22px 0 0;
+ padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);z-index:20;box-shadow:0 -10px 40px #0008;max-height:85vh;overflow:auto}
+.capbox{background:#10042a;border-radius:12px;padding:12px;font-size:14px;margin-top:8px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 ol{padding-left:20px;color:var(--mute)}ol li{margin:6px 0}
 a{color:var(--cyan)}
 .hdr{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.hidden{display:none}
+.hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -56,12 +65,12 @@ a{color:var(--cyan)}
     <ol>
       <li>In Safari, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub &rarr; new fine-grained token</a> (sign in if asked).</li>
       <li>Name it <b>ClipMaker</b>. Set expiration to 1 year.</li>
-      <li>Repository access: <b>Only select repositories</b> &rarr; pick your clips repo.</li>
+      <li>Repository access: <b>Only select repositories</b> &rarr; pick <b>clipmaker-cloud</b>.</li>
       <li>Permissions &rarr; Repository: <b>Actions: Read and write</b> and <b>Contents: Read and write</b>.</li>
       <li>Tap <b>Generate token</b>, copy it, and paste it below.</li>
     </ol>
     <label for="owner">GitHub username</label><input id="owner" autocapitalize="off" autocorrect="off">
-    <label for="repo">Clips repo</label><input id="repo" value="clipmaker-cloud" autocapitalize="off" autocorrect="off">
+    <label for="repo">Clips repo</label><input id="repo" autocapitalize="off" autocorrect="off">
     <label for="token">Token</label><input id="token" type="password" placeholder="github_pat_..." autocapitalize="off" autocorrect="off">
     <button class="go" id="saveSetup">Save</button>
     <p class="mute" style="font-size:13px;margin-top:10px">Your token stays on this phone only.</p>
@@ -86,11 +95,18 @@ a{color:var(--cyan)}
   <h2>Working on</h2>
   <div id="runs"><p>Nothing running.</p></div>
 
-  <div class="hdr"><h2>Your clips</h2><button class="ghost small" id="refresh">Refresh</button></div>
-  <p style="font-size:14px">Tap <b>Get</b>, then <b>Save to Photos</b>. Once it's saved, the clip is deleted from the cloud automatically.</p>
+  <div class="hdr"><h2>Your clips</h2>
+    <div style="display:flex;gap:8px"><button class="ghost small" id="selectBtn">Post several</button><button class="ghost small" id="refresh">Refresh</button></div></div>
+  <p style="font-size:14px">&#9654; <b>Watch</b> first. <b>Keep</b> saves to Photos and clears it from the cloud. <b>Trash</b> deletes it without downloading. <b>Post</b> shares to TikTok or YouTube with the caption copied.</p>
   <div id="clips"><p>Loading...</p></div>
 </section>
 
+<!-- bottom sheets -->
+<div class="sheet hidden" id="selectBar">
+  <div class="hdr"><b id="selCount">0 selected</b><button class="ghost small" id="selCancel">Cancel</button></div>
+  <button class="post" id="selGo" disabled>Post selected</button>
+</div>
+<div class="sheet hidden" id="queue"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -101,8 +117,10 @@ const store = {
   set(k,v){ try { localStorage.setItem('cm_'+k, v); } catch(e){} }
 };
 let cfg = { owner: store.get('owner') || 'Oplisneck', repo: store.get('repo') || 'clipmaker-cloud', token: store.get('token') };
-const API = 'https://api.github.com';
-const blobs = {};
+const API = 'https://api.github.com', BR = 'clips';
+const cache = {};          // path -> {url, file}
+let batches = [];          // [{dir, meta, files:{name:{sha,size,path}}}]
+let clipIndex = {};        // key "dir/file" -> {batch, clip}
 
 function toast(msg, ms = 3200){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -110,23 +128,32 @@ function toast(msg, ms = 3200){
 }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function gh(path, opts = {}){
-  const r = await fetch(API + path, { ...opts, headers: {
+  const r = await fetch(API + path, { ...opts, cache: 'no-store', headers: {
     'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) } });
-  if (!r.ok && r.status !== 204) {
-    let m = r.status + ''; try { m = (await r.json()).message || m; } catch(e){}
-    throw new Error(m);
-  }
-  return r.status === 204 ? null : r;
+  if (!r.ok) { let m = r.status + ''; try { m = (await r.json()).message || m; } catch(e){} const err = new Error(m); err.status = r.status; throw err; }
+  return r;
 }
 const repoPath = () => `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+async function raw(path){
+  const r = await gh(`${repoPath()}/contents/${encPath(path)}?ref=${BR}`, { headers: { Accept: 'application/vnd.github.raw' } });
+  return r.blob();
+}
+async function getVideo(path, name){
+  if (cache[path]) return cache[path];
+  const blob = await raw(path);
+  const v = new Blob([blob], { type: 'video/mp4' });
+  cache[path] = { url: URL.createObjectURL(v), file: new File([v], name || path.split('/').pop(), { type: 'video/mp4' }) };
+  return cache[path];
+}
 
+/* ---------- setup ---------- */
 function showSetup(on){
   $('setup').classList.toggle('hidden', !on);
   $('main').classList.toggle('hidden', on);
   $('owner').value = cfg.owner; $('repo').value = cfg.repo; $('token').value = cfg.token;
 }
-
 $('gear').onclick = () => showSetup($('setup').classList.contains('hidden'));
 $('saveSetup').onclick = async () => {
   cfg = { owner: $('owner').value.trim(), repo: $('repo').value.trim(), token: $('token').value.trim() };
@@ -136,11 +163,11 @@ $('saveSetup').onclick = async () => {
   toast('All set!'); showSetup(false); refresh();
 };
 
+/* ---------- make clips ---------- */
 $('paste').onclick = async () => {
   try { $('url').value = (await navigator.clipboard.readText()).trim(); }
   catch(e){ $('url').focus(); toast('Long-press the box and tap Paste.'); }
 };
-
 $('make').onclick = async () => {
   const url = $('url').value.trim();
   if (!/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d+/.test(url)) return toast('Paste a Twitch VOD link like twitch.tv/videos/123...');
@@ -148,28 +175,25 @@ $('make').onclick = async () => {
   try {
     await gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST',
       body: JSON.stringify({ ref: 'main', inputs: { url, count: $('count').value, length: $('length').value, layout: $('layout').value } }) });
-    toast('Started! Clips are usually ready in 15–30 minutes. You can close the app.', 5000);
+    toast('Started! Clips take about 15–25 minutes. You can close the app.', 5000);
     $('url').value = '';
     setTimeout(loadRuns, 4000);
   } catch(e){ toast('Could not start: ' + e.message, 5000); }
   b.disabled = false; b.textContent = 'Make clips';
 };
 
-function ago(iso){
-  const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago';
+function ago(t){
+  const m = Math.round((Date.now() - (typeof t === 'number' ? t * 1000 : new Date(t))) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
 }
-
 async function loadRuns(){
   try {
     const r = await (await gh(repoPath() + '/actions/workflows/make-clips.yml/runs?per_page=5')).json();
     const recent = (r.workflow_runs || []).filter(x => x.status !== 'completed' || Date.now() - new Date(x.updated_at) < 6 * 3600e3);
     $('runs').innerHTML = recent.length ? recent.map(x => {
-      const running = x.status !== 'completed';
-      const ok = x.conclusion === 'success';
+      const running = x.status !== 'completed', ok = x.conclusion === 'success';
       const vod = (x.display_title || '').replace('Clips for ', '');
-      const label = running ? (x.status === 'queued' ? 'Waiting to start' : 'Making clips...')
-                  : ok ? 'Done, see below' : 'Failed';
+      const label = running ? (x.status === 'queued' ? 'Waiting to start' : 'Making clips...') : ok ? 'Done, see below' : 'Failed';
       return `<div class="card status"><span class="dot ${running ? 'run' : ok ? 'ok' : 'bad'}"></span>
         <div style="min-width:0"><b>${esc(label)}</b><div class="mute" style="font-size:13px;overflow-wrap:anywhere">${esc(vod)} · started ${ago(x.created_at)}</div>
         ${!running && !ok ? `<a href="${esc(x.html_url)}" target="_blank" rel="noopener" style="font-size:13px">See what went wrong</a>` : ''}</div></div>`;
@@ -178,89 +202,199 @@ async function loadRuns(){
   } catch(e){ $('runs').innerHTML = `<p>Couldn't check: ${esc(e.message)}</p>`; }
 }
 
+/* ---------- clips list ---------- */
 async function loadClips(){
   try {
-    const rels = (await (await gh(repoPath() + '/releases?per_page=30')).json()).filter(r => r.tag_name.startsWith('clips-'));
-    const withClips = rels.filter(r => r.assets.some(a => a.name.endsWith('.mp4')));
-    $('clips').innerHTML = withClips.length ? withClips.map(r => `
-      <div class="card">
-        <div class="hdr"><div style="min-width:0"><b>${esc(r.name)}</b><div class="mute" style="font-size:13px">${ago(r.created_at)}</div></div>
-          <button class="del small" data-delrel="${r.id}" data-tag="${esc(r.tag_name)}">Delete all</button></div>
-        ${r.assets.filter(a => a.name.endsWith('.mp4')).map(a => `
-          <div class="clip card" style="background:#1d0846" id="a${a.id}">
-            <b>${esc(a.name.replace(/\.mp4$/, '').replace(/_/g, ' '))}</b><small>${(a.size / 1e6).toFixed(0)} MB</small>
-            <div class="row"><button class="go" data-get="${a.id}" data-name="${esc(a.name)}" data-url="${esc(a.browser_download_url)}">Get</button>
-            <button class="del" data-delasset="${a.id}" data-rel="${r.id}" data-tag="${esc(r.tag_name)}">Don't want it</button></div>
-            <div data-slot="${a.id}"></div>
-          </div>`).join('')}
-      </div>`).join('') : '<p>No clips yet. Make some above!</p>';
+    let root;
+    try { root = await (await gh(`${repoPath()}/contents/?ref=${BR}`)).json(); }
+    catch(e){ if (e.status === 404) root = []; else throw e; }
+    const dirs = root.filter(x => x.type === 'dir').map(x => x.name).sort().reverse();
+    batches = (await Promise.all(dirs.map(async dir => {
+      try {
+        const list = await (await gh(`${repoPath()}/contents/${encPath(dir)}?ref=${BR}`)).json();
+        const files = {}; list.forEach(f => files[f.name] = { sha: f.sha, size: f.size, path: f.path });
+        if (!files['meta.json']) return null;
+        const meta = JSON.parse(await (await raw(`${dir}/meta.json`)).text());
+        meta.clips = (meta.clips || []).filter(c => files[c.file]);
+        return meta.clips.length ? { dir, meta, files } : null;
+      } catch(e){ return null; }
+    }))).filter(Boolean);
+    render();
   } catch(e){ $('clips').innerHTML = `<p>Couldn't load clips: ${esc(e.message)}</p>`; }
 }
 
-async function deleteAsset(id, relId, tag, quiet){
-  await gh(repoPath() + '/releases/assets/' + id, { method: 'DELETE' });
-  const el = $('a' + id); if (el) el.remove();
-  if (blobs[id]) { URL.revokeObjectURL(blobs[id].url); delete blobs[id]; }
-  const rel = await (await gh(repoPath() + '/releases/' + relId)).json();
-  if (!rel.assets.some(a => a.name.endsWith('.mp4'))) await deleteRelease(relId, tag);
-  if (!quiet) toast('Deleted from the cloud.');
-}
-async function deleteRelease(relId, tag){
-  await gh(repoPath() + '/releases/' + relId, { method: 'DELETE' });
-  try { await gh(repoPath() + '/git/refs/tags/' + encodeURIComponent(tag), { method: 'DELETE' }); } catch(e){}
-  loadClips();
+function render(){
+  clipIndex = {};
+  $('clips').innerHTML = batches.length ? batches.map(b => `
+    <div class="card">
+      <div class="hdr"><div style="min-width:0"><b>${esc(b.meta.title)}</b><div class="mute" style="font-size:13px">${ago(b.meta.created)} · ${b.meta.clips.length} clips</div></div>
+        <button class="trash small" data-trashall="${esc(b.dir)}">Trash all</button></div>
+      ${b.meta.clips.map(c => {
+        const key = b.dir + '/' + c.file; clipIndex[key] = { b, c };
+        return `<div class="clip card" data-key="${esc(key)}">
+          <div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="sel" data-sel="${esc(key)}" aria-label="Select clip">
+            <div style="min-width:0"><div class="t">${esc(c.title)}</div><div class="cap">${esc(c.caption)}</div>
+            <div class="meta">at ${esc(c.start)} · ${((b.files[c.file]?.size || 0) / 1e6).toFixed(0)} MB</div></div></div>
+          <div data-slot></div>
+          <button class="ghost" data-act="watch">&#9654; Watch</button>
+          <div class="row"><button class="keep" data-act="keep">Keep</button><button class="post" data-act="post">Post</button><button class="trash" data-act="trash">Trash</button></div>
+        </div>`; }).join('')}
+    </div>`).join('') : '<p>No clips waiting. Make some above!</p>';
+  updateSel();
 }
 
+/* ---------- delete helpers ---------- */
+async function delFile(b, name){
+  const f = b.files[name]; if (!f) return;
+  await gh(`${repoPath()}/contents/${encPath(f.path)}`, { method: 'DELETE',
+    body: JSON.stringify({ message: 'Remove ' + name, sha: f.sha, branch: BR }) });
+  delete b.files[name];
+  if (cache[f.path]) { URL.revokeObjectURL(cache[f.path].url); delete cache[f.path]; }
+}
+async function removeClip(key){
+  const { b, c } = clipIndex[key];
+  await delFile(b, c.file);
+  if (c.preview) await delFile(b, c.preview).catch(() => {});
+  b.meta.clips = b.meta.clips.filter(x => x !== c);
+  if (!b.meta.clips.length) {             // last clip gone: clear the whole folder
+    for (const n of Object.keys(b.files)) await delFile(b, n).catch(() => {});
+    batches = batches.filter(x => x !== b);
+  }
+  render();
+}
+
+/* ---------- per-clip actions ---------- */
 $('clips').addEventListener('click', async ev => {
-  const b = ev.target.closest('button'); if (!b) return;
-  if (b.dataset.get) {
-    const id = b.dataset.get, slot = document.querySelector(`[data-slot="${id}"]`);
-    if (blobs[id]) return saveClip(id, b);
-    b.disabled = true; b.textContent = 'Getting...';
+  const btn = ev.target.closest('button'); if (!btn) return;
+  if (btn.dataset.trashall) {
+    const b = batches.find(x => x.dir === btn.dataset.trashall);
+    if (!b || !confirm(`Delete all ${b.meta.clips.length} clips from "${b.meta.title}"?`)) return;
+    btn.disabled = true; btn.textContent = 'Deleting...';
+    try { for (const n of Object.keys(b.files)) await delFile(b, n); batches = batches.filter(x => x !== b); render(); toast('Deleted.'); }
+    catch(e){ toast('Delete failed: ' + e.message); loadClips(); }
+    return;
+  }
+  const card = btn.closest('[data-key]'); if (!card) return;
+  const key = card.dataset.key, { b, c } = clipIndex[key], act = btn.dataset.act;
+
+  if (act === 'watch') {
+    const slot = card.querySelector('[data-slot]');
+    if (slot.innerHTML) { slot.innerHTML = ''; btn.innerHTML = '&#9654; Watch'; return; }
+    btn.disabled = true; btn.textContent = 'Loading...';
     try {
-      const r = await gh(repoPath() + '/releases/assets/' + id, { headers: { Accept: 'application/octet-stream' } });
-      const blob = await r.blob();
-      const file = new File([blob], b.dataset.name, { type: 'video/mp4' });
-      blobs[id] = { file, url: URL.createObjectURL(blob) };
-      slot.innerHTML = `<video src="${blobs[id].url}" controls playsinline></video>`;
-      b.textContent = 'Save to Photos'; b.className = 'save'; b.disabled = false;
-    } catch(e){
-      // Fallback: let Safari download it directly (uses your GitHub sign-in in Safari)
-      b.disabled = false; b.textContent = 'Get';
-      toast('Opening the download in Safari instead...');
-      window.open(b.dataset.url, '_blank');
+      const path = b.dir + '/' + (c.preview && b.files[c.preview] ? c.preview : c.file);
+      const v = await getVideo(path);
+      slot.innerHTML = `<video src="${v.url}" controls playsinline autoplay></video>`;
+      btn.textContent = 'Hide';
+    } catch(e){ toast('Could not load: ' + e.message); btn.innerHTML = '&#9654; Watch'; }
+    btn.disabled = false;
+  }
+
+  else if (act === 'trash') {
+    if (!confirm('Trash this clip? It will be deleted from the cloud.')) return;
+    btn.disabled = true;
+    try { await removeClip(key); toast('Trashed.'); } catch(e){ toast('Delete failed: ' + e.message); btn.disabled = false; }
+  }
+
+  else if (act === 'keep') {
+    const path = b.dir + '/' + c.file;
+    if (btn.dataset.ready) {
+      try {
+        await shareFile(cache[path].file, c.title);
+        await removeClip(key);
+        toast('Saved! Cleared from the cloud to free up space.');
+      } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
+      return;
     }
-  } else if (b.dataset.delasset) {
-    if (!confirm('Delete this clip from the cloud?')) return;
-    try { await deleteAsset(b.dataset.delasset, b.dataset.rel, b.dataset.tag); } catch(e){ toast('Delete failed: ' + e.message); }
-  } else if (b.dataset.delrel) {
-    if (!confirm('Delete every clip from this VOD from the cloud?')) return;
-    try { await deleteRelease(b.dataset.delrel, b.dataset.tag); toast('Deleted.'); } catch(e){ toast('Delete failed: ' + e.message); }
+    btn.disabled = true; btn.textContent = 'Getting...';
+    try { await getVideo(path, c.file); btn.dataset.ready = 1; btn.textContent = 'Save to Photos'; }
+    catch(e){ toast('Could not get it: ' + e.message); btn.textContent = 'Keep'; }
+    btn.disabled = false;
+  }
+
+  else if (act === 'post') {
+    openQueue([key]);
   }
 });
 
-async function saveClip(id, b){
-  const { file } = blobs[id];
-  const card = $('a' + id);
-  const delBtn = card && card.querySelector('[data-delasset]');
+async function shareFile(file, title){
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      // Shared/saved successfully: clear it from the cloud
-      await deleteAsset(id, delBtn.dataset.rel, delBtn.dataset.tag, true);
-      toast('Saved! Deleted from the cloud to keep space free.');
-    } catch(e){
-      if (e.name !== 'AbortError') toast('Could not open the share sheet: ' + e.message);
-    }
+    await navigator.share({ files: [file], title });
   } else {
-    const a = document.createElement('a'); a.href = blobs[id].url; a.download = file.name; a.click();
-    toast('Downloading. Tap "Don\'t want it" afterwards to clear it from the cloud.', 5000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
   }
 }
 
+/* ---------- posting queue (one or several clips) ---------- */
+let queue = null;
+function openQueue(keys){
+  queue = { keys, i: 0, posted: [] };
+  drawQueue();
+}
+function closeQueue(){ queue = null; $('queue').classList.add('hidden'); $('queue').innerHTML = ''; }
+function drawQueue(){
+  const q = queue, el = $('queue');
+  if (q.i >= q.keys.length) {
+    el.innerHTML = `<b style="font-size:18px">All done!</b>
+      <p>Delete the ${q.posted.length || q.keys.length} posted clip${q.keys.length > 1 ? 's' : ''} from the cloud to free up space?</p>
+      <button class="trash" id="qDel">Delete from cloud</button><button class="ghost" id="qKeep">Keep them for now</button>`;
+    el.classList.remove('hidden');
+    $('qDel').onclick = async () => {
+      $('qDel').disabled = true; $('qDel').textContent = 'Deleting...';
+      try { for (const k of q.keys) if (clipIndex[k]) await removeClip(k); toast('Deleted.'); } catch(e){ toast('Delete failed: ' + e.message); }
+      closeQueue();
+    };
+    $('qKeep').onclick = closeQueue;
+    return;
+  }
+  const key = q.keys[q.i], { b, c } = clipIndex[key], path = b.dir + '/' + c.file;
+  const ready = !!cache[path];
+  el.innerHTML = `<div class="hdr"><b>${q.keys.length > 1 ? `Clip ${q.i + 1} of ${q.keys.length}` : 'Post clip'}</b><button class="ghost small" id="qClose">Close</button></div>
+    <div class="t" style="font-weight:800;font-size:17px;margin-top:8px">${esc(c.title)}</div>
+    <div class="capbox" id="qCap">${esc(c.caption)}</div>
+    <button class="ghost" id="qCopy">Copy caption</button>
+    <button class="${ready ? 'post' : 'go'}" id="qShare">${ready ? 'Share to TikTok / YouTube' : 'Get video'}</button>
+    <p style="font-size:13px">In the share sheet pick <b>TikTok</b> or <b>YouTube</b>, then paste the caption. Want it on both? Tap Share again.</p>
+    <button class="ghost" id="qNext">${q.i + 1 < q.keys.length ? 'Next clip' : 'Finish'}</button>`;
+  el.classList.remove('hidden');
+  $('qClose').onclick = closeQueue;
+  $('qCopy').onclick = () => copyCaption(c.caption);
+  $('qNext').onclick = () => { q.i++; drawQueue(); };
+  $('qShare').onclick = async () => {
+    const s = $('qShare');
+    if (!cache[path]) {
+      copyCaption(c.caption, true);
+      s.disabled = true; s.textContent = 'Getting video...';
+      try { await getVideo(path, c.file); s.className = 'post'; s.textContent = 'Share to TikTok / YouTube'; }
+      catch(e){ toast('Could not get it: ' + e.message); s.textContent = 'Get video'; }
+      s.disabled = false; return;
+    }
+    try { copyCaption(c.caption, true); await shareFile(cache[path].file, c.title); if (!q.posted.includes(key)) q.posted.push(key); }
+    catch(e){ if (e.name !== 'AbortError') toast(e.message); }
+  };
+}
+function copyCaption(text, quiet){
+  navigator.clipboard.writeText(text).then(() => { if (!quiet) toast('Caption copied!'); else toast('Caption copied — paste it when posting.'); })
+    .catch(() => toast('Press and hold the caption to copy it.'));
+}
+
+/* ---------- select several ---------- */
+$('selectBtn').onclick = () => { document.body.classList.toggle('selecting'); updateSel(); };
+$('selCancel').onclick = () => { document.body.classList.remove('selecting'); document.querySelectorAll('.sel').forEach(x => x.checked = false); updateSel(); };
+$('clips').addEventListener('change', e => { if (e.target.classList.contains('sel')) updateSel(); });
+function selected(){ return [...document.querySelectorAll('.sel:checked')].map(x => x.dataset.sel); }
+function updateSel(){
+  const on = document.body.classList.contains('selecting'), n = selected().length;
+  $('selectBar').classList.toggle('hidden', !on);
+  $('selCount').textContent = n + ' selected';
+  $('selGo').disabled = !n; $('selGo').textContent = n ? `Post ${n} clip${n > 1 ? 's' : ''}` : 'Pick clips to post';
+  $('selectBtn').textContent = on ? 'Done' : 'Post several';
+}
+$('selGo').onclick = () => { const keys = selected(); $('selCancel').onclick(); openQueue(keys); };
+
 function refresh(){ loadRuns(); loadClips(); }
 $('refresh').onclick = refresh;
-document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg.token) refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg.token && !queue) refresh(); });
 
 if (cfg.owner && cfg.token) { showSetup(false); refresh(); } else showSetup(true);
 }
