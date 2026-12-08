@@ -730,7 +730,23 @@ async function loadClips(){
     }))).filter(Boolean);
     if (!me || me.id !== who) return;   // switched accounts meanwhile
     batches = got; render();
+    requestThumbs();
   } catch(e){ $('clips').innerHTML = `<div class="empty"><b>Couldn’t load your clips</b>${esc(e.message)}</div>`; }
+}
+
+
+/* older clips have no picture: ask the cloud to make them (once an hour at most) */
+async function requestThumbs(){
+  const missing = batches.some(b => b.meta.clips.some(c => !c.thumb || !b.files[c.thumb]));
+  if (!missing) return;
+  const key = 'cm_thumbreq_' + me.id, last = +(LS.get(key) || 0);
+  if (Date.now() - last < 3600e3) return;
+  LS.set(key, Date.now());
+  try {
+    await gh(repoPath() + '/actions/workflows/add-thumbs.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+    toast('Adding pictures to your older clips. Give it a minute', 4000);
+    clearTimeout(requestThumbs._h); requestThumbs._h = setTimeout(loadClips, 75000);
+  } catch(e){ /* clip makers without the picture job just keep the colour tiles */ }
 }
 
 function render(){
