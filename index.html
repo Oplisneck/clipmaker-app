@@ -7,157 +7,414 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClipMaker">
-<meta name="theme-color" content="#14052e">
+<meta name="theme-color" content="#1A0B2E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14052e;--panel:#2a0d5c;--panel2:#3a1478;--deep:#1d0846;--ink:#f4eeff;--mute:#c4b2ee;--cyan:#7ff6ff;--pink:#ff5fd2;--gold:#ffd447}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(120% 60% at 100% 0,#5b1a9e 0,transparent 60%),var(--bg);color:var(--ink);
- font:16px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 120px);min-height:100vh}
-h1{margin:6px 0 2px;font-size:34px;color:var(--cyan);text-shadow:0 0 14px #22e6ff,0 0 30px #c93bff;letter-spacing:.02em}
-h2{font-size:19px;margin:26px 0 10px}
-p,.mute{color:var(--mute);margin:4px 0}
-.card{background:var(--panel);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 0 0 1px #ffffff12}
-input,select{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid #ffffff22;background:#1b0840;color:var(--ink)}
-label{display:block;font-size:14px;color:var(--mute);margin:10px 0 5px}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-button{font:700 15px -apple-system,system-ui;border:0;border-radius:12px;padding:12px 8px;width:100%;margin-top:8px;color:#fff;cursor:pointer;min-height:46px}
-.go{background:linear-gradient(90deg,#8a2be2,var(--pink));box-shadow:0 0 18px #ff5fd255}
-.ghost{background:var(--panel2);color:#ffd6f5}
-.keep{background:linear-gradient(90deg,#00b3c8,#7ff6ff);color:#10042a}
-.post{background:linear-gradient(90deg,#ff2f6d,#ff9a3c)}
-.yt{background:#ff0033}
-.tt{background:#000;box-shadow:inset 3px 0 0 #25f4ee,inset -3px 0 0 #fe2c55}
-.trash{background:#5a1030}
-.small{white-space:nowrap;flex:none;padding:9px 12px;min-height:38px;font-size:14px;width:auto;margin:0}
-button:disabled{opacity:.55}
-video{width:100%;border-radius:12px;background:#000;margin-top:10px;max-height:62vh;display:block}
-.clip{background:var(--deep)}
-.clip .t{font-weight:800;font-size:17px;line-height:1.25}
-.clip .cap{font-size:14px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
-.clip .meta{font-size:12px;color:#9f8ccc;margin-top:4px}
-.sel{display:none;width:26px;height:26px;flex:none;accent-color:var(--pink)}
-.selecting .sel{display:block}
-.status{display:flex;align-items:center;gap:10px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);flex:none}
-.dot.ok{background:#4dffa6;box-shadow:0 0 10px #4dffa6}.dot.bad{background:#ff4d6d;box-shadow:0 0 10px #ff4d6d}
-.dot.run{animation:p 1.2s infinite}@keyframes p{50%{opacity:.3}}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#10042a;border:1px solid var(--cyan);
- border-radius:14px;padding:14px;text-align:center;transform:translateY(150%);transition:.3s;visibility:hidden;z-index:30}
-.toast.show{transform:none;visibility:visible}
-.sheet{position:fixed;left:0;right:0;bottom:0;background:#1a063c;border-top:1px solid #ffffff22;border-radius:22px 22px 0 0;
- padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);z-index:20;box-shadow:0 -10px 40px #0008;max-height:85vh;overflow:auto}
-.capbox{background:#10042a;border-radius:12px;padding:12px;font-size:14px;margin-top:8px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
-ol{padding-left:20px;color:var(--mute)}ol li{margin:6px 0}
+:root{
+  --night:#1A0B2E; --dusk:#3B1466; --plum:#2A1048; --pink:#FF4F9A; --orange:#FFA24A; --cyan:#5CF2FF;
+  --ink:#F7F0FF; --mute:#BFA9E6; --line:rgba(247,240,255,.12);
+  --sun:linear-gradient(180deg,#FFD36E 0%,#FFA24A 38%,#FF4F9A 72%,#B23CFF 100%);
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --display:'Anton',Impact,'Arial Narrow',sans-serif; --ui:'Manrope',-apple-system,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--night);color:var(--ink);font:500 16px/1.45 var(--ui)}
+body{min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input{font:600 16px var(--ui);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;width:100%}
+input::placeholder{color:#8f7bb8}
 a{color:var(--cyan)}
-.hdr{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hidden{display:none!important}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:999px;padding:0 22px;font-weight:800;font-size:16px;width:100%}
+.btn-sun{background:var(--sun);color:#2A0830;box-shadow:0 10px 30px -10px #FF4F9A}
+.btn-soft{background:rgba(255,255,255,.08);color:var(--ink)}
+.btn-line{border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- sign in ---------- */
+#login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.horizon{position:relative;height:46vh;min-height:300px;overflow:hidden;
+  background:linear-gradient(180deg,#12062A 0%,#2A0E55 45%,#6A1C7E 75%,#C2357F 100%)}
+.horizon .sun{position:absolute;left:50%;bottom:-18%;width:min(78vw,420px);aspect-ratio:1;border-radius:50%;
+  transform:translateX(-50%);background:var(--sun);
+  -webkit-mask:repeating-linear-gradient(180deg,#000 0 14px,transparent 14px 20px),linear-gradient(#000 0 45%,transparent 45%);
+  -webkit-mask-composite:source-over;mask:linear-gradient(#000 0 0);
+  animation:rise 1.4s cubic-bezier(.2,.8,.2,1) both}
+.horizon .sun{-webkit-mask:linear-gradient(180deg,#000 0 52%,transparent 52% 54%,#000 54% 62%,transparent 62% 65%,#000 65% 72%,transparent 72% 76%,#000 76% 82%,transparent 82% 87%,#000 87% 92%,transparent 92% 98%,#000 98%);
+  mask:linear-gradient(180deg,#000 0 52%,transparent 52% 54%,#000 54% 62%,transparent 62% 65%,#000 65% 72%,transparent 72% 76%,#000 76% 82%,transparent 82% 87%,#000 87% 92%,transparent 92% 98%,#000 98%)}
+@keyframes rise{from{transform:translate(-50%,40%)}to{transform:translate(-50%,0)}}
+.horizon .grid{position:absolute;left:-20%;right:-20%;bottom:0;height:34%;
+  background:linear-gradient(transparent 0 0),repeating-linear-gradient(90deg,rgba(92,242,255,.35) 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,rgba(92,242,255,.35) 0 1px,transparent 1px 22px);
+  transform:perspective(220px) rotateX(55deg);transform-origin:bottom;background-color:#1A0B2E;border-top:2px solid #FF4F9A}
+.wordmark{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;
+  font:400 clamp(58px,17vw,96px)/.9 var(--display);letter-spacing:.01em;color:#FFF6E8;
+  text-shadow:0 2px 0 #FF4F9A,0 0 26px rgba(255,79,154,.55)}
+.wordmark small{display:block;font:700 14px/1.4 var(--ui);letter-spacing:.02em;color:#FFD9F0;text-shadow:none;margin-top:10px}
+.login-body{flex:1;padding:22px 20px calc(env(safe-area-inset-bottom) + 28px);max-width:520px;width:100%;margin:0 auto}
+.login-body h2{font:400 30px/1.05 var(--display);margin:0 0 4px;letter-spacing:.01em}
+.acct{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:var(--r-lg);background:rgba(255,255,255,.06);margin-top:10px;text-align:left}
+.acct img,.avatar{width:46px;height:46px;border-radius:50%;background:var(--dusk);object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.15)}
+.acct b{display:block;font-size:17px}
+.acct small{color:var(--mute);font-size:13px}
+.acct .go{margin-left:auto;font-weight:800;color:var(--orange);white-space:nowrap}
+.field{margin-top:12px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px 4px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:4px 4px}
+.switch input{appearance:none;width:52px;height:32px;border-radius:999px;background:rgba(255,255,255,.14);position:relative;padding:0;border:0;flex:none;transition:.2s}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked{background:var(--pink)}
+.switch input:checked::after{left:23px}
+details.help{margin-top:16px;border-radius:var(--r-md);background:rgba(255,255,255,.04);padding:12px 14px}
+details.help summary{font-weight:800;cursor:pointer}
+details.help ol{padding-left:20px;color:var(--mute);margin:10px 0 2px}
+details.help li{margin:6px 0}
+
+.steps{display:flex;gap:6px;margin:0 0 18px}
+.steps i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}
+.steps i.on{background:var(--sun)}
+.kicker{color:var(--orange);font-weight:800;font-size:13px}
+.step h2{margin-top:2px}
+.small-print{font-size:14px;margin-top:14px;text-align:center}
+.choice .acct{margin-top:10px}
+.howto{padding-left:22px;margin:14px 0 6px}
+.howto li{margin:0 0 14px;color:#E3D3FF}
+.howto li::marker{color:var(--orange);font-weight:800}
+.howto .btn{margin:0 0 8px;color:var(--ink);text-decoration:none;background:rgba(92,242,255,.14);border:1.5px solid rgba(92,242,255,.45)}
+.who-card{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:var(--r-lg);background:rgba(92,242,255,.08);border:1.5px solid rgba(92,242,255,.35)}
+.who-card img{width:46px;height:46px;border-radius:50%}
+.err{margin-top:14px;padding:12px 14px;border-radius:var(--r-md);background:rgba(255,84,112,.12);border:1.5px solid rgba(255,84,112,.45);color:#FFC2CE;font-size:14px}
+
+/* PIN pad */
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mute)}
+.pin-dots i.on{background:var(--pink);border-color:var(--pink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:300px;margin:0 auto}
+.pad button{height:64px;border-radius:50%;background:rgba(255,255,255,.07);font:400 28px var(--display)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* ---------- app shell ---------- */
+#app{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 10px) 18px 12px;background:linear-gradient(var(--night) 70%,rgba(26,11,46,0))}
+.top .who{display:flex;align-items:center;gap:10px;min-width:0}
+.top .who .avatar{width:38px;height:38px}
+.top .who b{display:block;font-size:16px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .who small{color:var(--mute);font-size:12px}
+.top .menu-btn{margin-left:auto;height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:800;font-size:14px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+
+.maker{position:relative;border-radius:28px;padding:22px 18px 18px;margin-top:6px;overflow:hidden;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(255,162,74,.35),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(255,79,154,.3),transparent 60%),var(--plum)}
+.maker h1{font:400 40px/.95 var(--display);margin:0 0 4px;letter-spacing:.005em}
+.maker p{margin:0 0 14px;color:#E3D3FF}
+.link-row{display:flex;gap:8px}
+.link-row input{flex:1;min-width:0;border-radius:999px;background:rgba(10,3,24,.45)}
+.link-row .paste{flex:none;border-radius:999px;padding:0 16px;background:rgba(255,255,255,.12);font-weight:800}
+.opts{display:flex;gap:8px;margin:12px 0 14px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:9px 14px;background:rgba(10,3,24,.4);font-weight:700;font-size:14px;color:#E3D3FF}
+.chip[aria-pressed=true]{background:#FFF0F8;color:#3A0A3A}
+
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:30px 0 12px}
+.section-head h2{font:400 30px/1 var(--display);margin:0;letter-spacing:.01em}
+.text-btn{font-weight:800;color:var(--orange);padding:6px 2px}
+
+.run{display:flex;align-items:center;gap:14px;border-radius:var(--r-lg);padding:14px 16px;background:rgba(255,255,255,.05);margin-bottom:10px}
+.run .bar{position:relative;height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
+.run .bar i{position:absolute;inset:0;background:repeating-linear-gradient(120deg,var(--pink) 0 12px,var(--orange) 12px 24px);background-size:200% 100%;animation:slide 1.2s linear infinite}
+@keyframes slide{to{background-position:-48px 0}}
+.run.done .bar i{animation:none;background:var(--cyan)}
+.run.bad .bar i{animation:none;background:#FF5470}
+.run b{display:block}
+.run small{color:var(--mute);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.batch-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}
+.batch-head b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-head small{color:var(--mute);font-size:13px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{position:relative;aspect-ratio:9/16;border-radius:18px;overflow:hidden;text-align:left;
+  background:linear-gradient(160deg,#5A1A8C,#C2357F 60%,#FFA24A)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(14,4,28,.92))}
+.tile .t{position:absolute;left:10px;right:10px;bottom:10px;z-index:1;font:400 20px/1.02 var(--display);letter-spacing:.01em;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.tile .when{position:absolute;top:8px;left:8px;z-index:1;font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(14,4,28,.6)}
+.tile .tick{position:absolute;top:8px;right:8px;z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(14,4,28,.4);display:none}
+.selecting .tile .tick{display:block}
+.tile.sel .tick{background:var(--pink);border-color:var(--pink)}
+.tile.sel .tick::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.tile.sel{outline:3px solid var(--pink);outline-offset:-3px}
+.empty{text-align:center;padding:34px 20px;border-radius:var(--r-lg);border:1.5px dashed var(--line);color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+/* ---------- viewer ---------- */
+.viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
+.viewer video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.viewer .vtop{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
+.round{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;font-size:22px;font-weight:800}
+.viewer .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:700}
+.viewer .side{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:2;display:flex;flex-direction:column;gap:14px;align-items:center}
+.act{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000}
+.act span{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(20,6,40,.6);border:1.5px solid rgba(255,255,255,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.act svg{width:24px;height:24px}
+.act.keep span{background:var(--sun);border:0;color:#2A0830}
+.act.yt span{background:#FF0033;border:0}
+.act.tt span{background:#000;box-shadow:inset 3px 0 #25F4EE,inset -3px 0 #FE2C55}
+.viewer .info{position:relative;z-index:2;margin-top:auto;padding:16px 84px calc(env(safe-area-inset-bottom) + 22px) 16px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.85) 40%)}
+.viewer .info h3{font:400 26px/1.02 var(--display);margin:0 0 6px;letter-spacing:.01em}
+.viewer .info p{margin:0;font-size:14px;color:#E9DDFF}
+.viewer .info small{color:var(--mute);font-size:12px}
+.viewer .hint{margin-top:8px;font-size:13px;color:#FFD9F0;font-weight:700}
+
+/* ---------- sheets ---------- */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(8,2,18,.6)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#22093F;border-radius:26px 26px 0 0;
+  padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:88vh;overflow:auto;max-width:640px;margin:0 auto;
+  animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 14px}
+.sheet h3{font:400 28px/1 var(--display);margin:0 0 6px;letter-spacing:.01em}
+.sheet .row{display:flex;gap:10px;margin-top:10px}
+.capbox{background:rgba(0,0,0,.3);border-radius:var(--r-md);padding:12px 14px;font-size:15px;margin-top:10px;-webkit-user-select:text;user-select:text}
+.count{font-size:12px;color:var(--mute);margin:6px 2px 0}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-bottom:1px solid var(--line);font-weight:700;text-align:left}
+.menu-item:last-child{border-bottom:0}
+.menu-item.danger{color:#FF8FA3}
+
+/* ---------- select bar + toast ---------- */
+.selbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:20;max-width:620px;margin:0 auto;
+  display:flex;gap:10px;align-items:center;padding:10px;border-radius:999px;background:#2A0E55;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.selbar b{padding-left:12px;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);z-index:60;transform:translate(-50%,-160%);transition:transform .3s;
+  max-width:calc(100% - 28px);padding:12px 18px;border-radius:999px;background:#FFF0F8;color:#3A0A3A;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.show{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<div class="hdr"><h1>ClipMaker</h1><button class="ghost small" id="gear" aria-label="Settings">Settings</button></div>
-<p>Paste a Twitch VOD link and get vertical clips with captions.</p>
 
-<!-- SETUP -->
-<section id="setup" class="hidden">
-  <h2>One-time setup</h2>
-  <div class="card">
-    <b>New here? Get your own clip maker first</b>
-    <ol>
-      <li>Accept the GitHub invite you got from <b>Oplisneck</b> (check your email or github.com/notifications).</li>
-      <li>Open <a href="https://github.com/Oplisneck/clipmaker-template/generate" target="_blank" rel="noopener">the ClipMaker template</a>, name it <b>clipmaker-cloud</b>, pick <b>Private</b>, and tap <b>Create repository</b>.</li>
-    </ol>
-    <p style="font-size:13px">Your clips, runs and free cloud time are all your own. Nobody else can see them.</p>
+<!-- ================= SIGN IN ================= -->
+<section id="login" class="hidden">
+  <div class="horizon" aria-hidden="true">
+    <div class="sun"></div><div class="grid"></div>
+    <div class="wordmark">CLIPMAKER<small>Your streams, cut into clips</small></div>
   </div>
-  <div class="card">
-    <b>Sign in</b>
-    <ol>
-      <li>In Safari, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub &rarr; new fine-grained token</a> (sign in if asked).</li>
-      <li>Name it <b>ClipMaker</b>. Set expiration to 1 year.</li>
-      <li>Repository access: <b>Only select repositories</b> &rarr; pick <b>clipmaker-cloud</b>.</li>
-      <li>Permissions &rarr; Repository: <b>Actions: Read and write</b> and <b>Contents: Read and write</b>.</li>
-      <li>Tap <b>Generate token</b>, copy it, and paste it below.</li>
-    </ol>
-    <label for="owner">GitHub username</label><input id="owner" autocapitalize="off" autocorrect="off">
-    <label for="repo">Clips repo</label><input id="repo" autocapitalize="off" autocorrect="off">
-    <label for="token">Token</label><input id="token" type="password" placeholder="github_pat_..." autocapitalize="off" autocorrect="off">
-    <button class="go" id="saveSetup">Save</button>
-    <p class="mute" style="font-size:13px;margin-top:10px">Your token stays on this phone only.</p>
-  </div>
-</section>
+  <div class="login-body">
+    <div id="savedAccounts"></div>
 
-<!-- MAIN -->
-<section id="main" class="hidden">
-  <div class="card">
-    <label for="url">Twitch VOD link</label>
-    <input id="url" inputmode="url" placeholder="https://www.twitch.tv/videos/..." autocapitalize="off" autocorrect="off">
-    <button class="ghost" id="paste">Paste link</button>
-    <div class="row">
-      <div><label for="count">Clips</label><select id="count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
-      <div><label for="length">Seconds</label><select id="length"><option>30</option><option selected>40</option><option>50</option><option>60</option></select></div>
+    <div id="signInForm">
+      <div class="steps" id="steps" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <!-- step 1: username -->
+      <div class="step" data-step="1">
+        <small class="kicker">Step 1 of 3</small>
+        <h2>What's your GitHub username?</h2>
+        <p class="muted">ClipMaker runs on a free GitHub account. Your username is the name in your profile link: github.com/<b>yourname</b>.</p>
+        <div class="field"><label for="fOwner">GitHub username</label><input id="fOwner" autocapitalize="off" autocorrect="off" autocomplete="username" placeholder="e.g. Oplisneck"></div>
+        <div id="whoCard"></div>
+        <button class="btn btn-sun" id="s1Next" style="margin-top:16px">Find my account</button>
+        <p class="muted small-print">No GitHub account? <a href="https://github.com/signup" target="_blank" rel="noopener">Make one free</a>, then come back.</p>
+      </div>
+
+      <!-- step 2: clip maker -->
+      <div class="step hidden" data-step="2">
+        <small class="kicker">Step 2 of 3</small>
+        <h2>Your own clip maker</h2>
+        <p class="muted">Each person gets a private copy, so nobody's clips mix with anyone else's.</p>
+        <div class="choice">
+          <button class="acct" id="s2Have"><span><b>I already have one</b><small>Skip ahead to the token</small></span><span class="go">Next</span></button>
+          <button class="acct" id="s2New"><span><b>Set mine up</b><small>Takes about a minute</small></span><span class="go">Show me</span></button>
+        </div>
+        <div id="s2Guide" class="hidden">
+          <ol class="howto">
+            <li><b>Accept the invite.</b> Oplisneck has to add you first. Check your email or <a href="https://github.com/notifications" target="_blank" rel="noopener">GitHub notifications</a> and tap Accept.</li>
+            <li><b>Copy the template.</b> <a href="https://github.com/Oplisneck/clipmaker-template/generate" target="_blank" rel="noopener">Open the ClipMaker template</a>. Name it <b>clipmaker-cloud</b>, pick <b>Private</b>, then tap <b>Create repository</b>.</li>
+            <li><b>Come back here</b> and tap the button below.</li>
+          </ol>
+          <button class="btn btn-sun" id="s2Done" style="margin-top:6px">I made it</button>
+        </div>
+        <details class="help"><summary>Named it something else?</summary>
+          <div class="field"><label for="fRepo">Clip maker name</label><input id="fRepo" value="clipmaker-cloud" autocapitalize="off" autocorrect="off"></div></details>
+        <button class="btn btn-line" data-back="1" style="margin-top:12px">Back</button>
+      </div>
+
+      <!-- step 3: token -->
+      <div class="step hidden" data-step="3">
+        <small class="kicker" id="s3Kicker">Step 3 of 3</small>
+        <h2 id="formTitle">Make your sign-in key</h2>
+        <p class="muted" id="formSub">A token is a private key that lets this app start clips and fetch them from your clip maker, and nothing else.</p>
+        <ol class="howto">
+          <li><a class="btn btn-soft" id="tokLink" target="_blank" rel="noopener" style="min-height:46px">Open the token page</a>The name and permissions are filled in for you.</li>
+          <li>Under <b>Repository access</b>, pick <b>Only select repositories</b> and choose <b id="repoName">clipmaker-cloud</b>.</li>
+          <li>Scroll down, tap <b>Generate token</b>, then confirm.</li>
+          <li>Tap the copy button next to the token (it starts with <b>github_pat_</b>) and come back here.</li>
+        </ol>
+        <div class="field"><label for="fToken">Paste your token</label>
+          <div class="link-row"><input id="fToken" type="password" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" autocomplete="current-password"><button class="paste" id="tokPaste">Paste</button></div></div>
+        <label class="switch"><span><b>Keep me signed in</b><br><small class="muted">Off: you're signed out when the app closes</small></span><input type="checkbox" id="fRemember" checked></label>
+        <label class="switch"><span><b>Lock with a PIN</b><br><small class="muted">For shared phones. Encrypts your token.</small></span><input type="checkbox" id="fUsePin"></label>
+        <div class="err hidden" id="fErr"></div>
+        <button class="btn btn-sun" id="fSubmit" style="margin-top:16px">Sign in</button>
+        <button class="btn btn-line" data-back="2" id="s3Back" style="margin-top:10px">Back</button>
+      </div>
+
+      <button class="btn btn-line hidden" id="fCancel" style="margin-top:10px">Use a saved account</button>
     </div>
-    <label for="layout">Layout</label>
-    <select id="layout"><option value="fit" selected>Full frame + blurred background</option><option value="crop">Zoomed crop</option></select>
-    <button class="go" id="make">Make clips</button>
   </div>
-
-  <h2>Working on</h2>
-  <div id="runs"><p>Nothing running.</p></div>
-
-  <div class="hdr"><h2>Your clips</h2>
-    <div style="display:flex;gap:8px"><button class="post small" id="selectBtn">Post several</button><button class="ghost small" id="refresh">Refresh</button></div></div>
-  <p style="font-size:14px">&#9654; <b>Watch</b> first. <b>Keep</b> saves to Photos and clears it from the cloud. <b>Trash</b> deletes it without downloading. <b>Post</b> sends it to YouTube or TikTok with the caption copied.</p>
-  <div id="clips"><p>Loading...</p></div>
 </section>
 
-<!-- bottom sheets -->
-<div class="sheet hidden" id="selectBar">
-  <div class="hdr"><b id="selCount">0 selected</b><button class="ghost small" id="selCancel">Cancel</button></div>
-  <button class="post" id="selGo" disabled>Post selected</button>
+<!-- PIN entry / creation -->
+<div class="scrim hidden" id="pinScrim"></div>
+<div class="sheet hidden" id="pinSheet" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="grab"></div>
+  <h3 id="pinTitle" style="text-align:center">Enter PIN</h3>
+  <p class="muted" id="pinSub" style="text-align:center;margin:0"></p>
+  <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="pad"></div>
+  <button class="btn btn-line" id="pinCancel" style="margin-top:16px">Cancel</button>
 </div>
-<div class="sheet hidden" id="queue"></div>
-<div class="toast" id="toast"></div>
+
+<!-- ================= APP ================= -->
+<section id="app" class="hidden">
+  <header class="top">
+    <div class="who"><img class="avatar" id="meAvatar" alt=""><div><b id="meName"></b><small id="meRepo"></small></div></div>
+    <button class="menu-btn" id="menuBtn">Account</button>
+  </header>
+
+  <main class="wrap">
+    <div class="maker">
+      <h1>Make clips</h1>
+      <p>Paste a Twitch VOD link. Clips are ready in about 15 minutes, even if you close the app.</p>
+      <div class="link-row">
+        <input id="url" inputmode="url" placeholder="twitch.tv/videos/…" autocapitalize="off" autocorrect="off" aria-label="Twitch VOD link">
+        <button class="paste" id="paste">Paste</button>
+      </div>
+      <div class="opts" role="group" aria-label="Options">
+        <button class="chip" data-opt="count" data-v="5" aria-pressed="false">5 clips</button>
+        <button class="chip" data-opt="count" data-v="10" aria-pressed="true">10 clips</button>
+        <button class="chip" data-opt="count" data-v="15" aria-pressed="false">15 clips</button>
+        <button class="chip" data-opt="length" data-v="30" aria-pressed="false">30s</button>
+        <button class="chip" data-opt="length" data-v="40" aria-pressed="true">40s</button>
+        <button class="chip" data-opt="length" data-v="60" aria-pressed="false">60s</button>
+        <button class="chip" data-opt="layout" data-v="fit" aria-pressed="true">Full frame</button>
+        <button class="chip" data-opt="layout" data-v="crop" aria-pressed="false">Zoomed</button>
+      </div>
+      <button class="btn btn-sun" id="make">Make clips</button>
+    </div>
+
+    <div id="runsWrap" class="hidden">
+      <div class="section-head"><h2>In progress</h2></div>
+      <div id="runs"></div>
+    </div>
+
+    <div class="section-head"><h2>Your clips</h2>
+      <div><button class="text-btn" id="selectBtn">Select</button> <button class="text-btn" id="refresh" aria-label="Refresh">Refresh</button></div></div>
+    <div id="clips"></div>
+  </main>
+</section>
+
+<!-- viewer -->
+<div class="viewer hidden" id="viewer" role="dialog" aria-modal="true" aria-label="Clip">
+  <video id="vVideo" playsinline loop></video>
+  <div class="loading" id="vLoading">Loading clip…</div>
+  <div class="vtop"><button class="round" id="vClose" aria-label="Close">✕</button><span></span></div>
+  <div class="side">
+    <button class="act keep" id="vKeep"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>Keep</button>
+    <button class="act yt" id="vYT"><span><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 7.5v9l8-4.5z"/></svg></span>YouTube</button>
+    <button class="act tt" id="vTT"><span><svg viewBox="0 0 24 24" fill="#fff"><path d="M14 3h3a5 5 0 0 0 4 4v3a8 8 0 0 1-4-1.2V15a6 6 0 1 1-6-6v3.2A2.8 2.8 0 1 0 14 15z"/></svg></span>TikTok</button>
+    <button class="act" id="vTrash"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span>Trash</button>
+  </div>
+  <div class="info">
+    <h3 id="vTitle"></h3>
+    <p id="vCap"></p>
+    <small id="vMeta"></small>
+    <div class="hint hidden" id="vHint"></div>
+  </div>
+</div>
+
+<!-- generic sheet -->
+<div class="scrim hidden" id="scrim"></div>
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true"></div>
+
+<div class="selbar hidden" id="selbar">
+  <b id="selCount">0 selected</b>
+  <button class="btn btn-sun" id="selPost" style="min-height:46px">Post</button>
+  <button class="btn btn-soft" id="selTrash" style="min-height:46px;width:auto">Trash</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
+/* =========================================================
+   Storage + accounts
+   ========================================================= */
 const $ = id => document.getElementById(id);
-const store = {
-  get(k){ try { return localStorage.getItem('cm_'+k) || ''; } catch(e){ return ''; } },
-  set(k,v){ try { localStorage.setItem('cm_'+k, v); } catch(e){} }
+const LS = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
-let cfg = { owner: store.get('owner'), repo: store.get('repo') || 'clipmaker-cloud', token: store.get('token') };
-const API = 'https://api.github.com', BR = 'clips';
-const cache = {};          // path -> {url, file}
-let batches = [];          // [{dir, meta, files:{name:{sha,size,path}}}]
-let clipIndex = {};        // key "dir/file" -> {batch, clip}
+const SS = {
+  get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { sessionStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+};
+function loadAccounts(){ try { return JSON.parse(LS.get('cm_accounts') || '[]'); } catch(e){ return []; } }
+function saveAccounts(a){ LS.set('cm_accounts', JSON.stringify(a)); }
 
-function toast(msg, ms = 3200){
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
-}
-function capCaption(text, limit = 100){
-  text = String(text || '').replace(/\s+/g, ' ').trim();
-  if (text.length <= limit) return text;
-  const tags = text.match(/#\w+/g) || [];
-  let words = text.replace(/#\w+/g, '').replace(/\s+/g, ' ').trim();
-  if (words.length > limit) {
-    let cut = words.slice(0, limit - 1); cut = cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length).replace(/[ ,.\-|:]+$/, '');
-    return cut + '\u2026';
+// one-time move from the old single-account version
+(function migrate(){
+  const owner = LS.get('cm_owner'), token = LS.get('cm_token');
+  if (owner && token && !loadAccounts().length) {
+    saveAccounts([{ id: owner.toLowerCase(), owner, repo: LS.get('cm_repo') || 'clipmaker-cloud', remember: true, tok: token }]);
+    LS.set('cm_last', owner.toLowerCase());
   }
-  for (const t of tags) if (words.length + 1 + t.length <= limit) words += ' ' + t;
-  return words;
+  ['cm_owner','cm_token','cm_repo'].forEach(LS.del);
+})();
+
+// PIN encryption (PBKDF2 + AES-GCM, done on the phone)
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pinKey(pin, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt','decrypt']);
 }
+async function lockToken(token, pin){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt), new TextEncoder().encode(token));
+  return { salt: b64(salt), iv: b64(iv), data: b64(data) };
+}
+async function unlockToken(enc, pin){
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(enc.iv) }, await pinKey(pin, unb64(enc.salt)), unb64(enc.data));
+  return new TextDecoder().decode(plain);
+}
+
+let me = null;   // { id, owner, repo, token }
+const avatar = owner => `https://github.com/${encodeURIComponent(owner)}.png?size=96`;
+
+/* =========================================================
+   GitHub API
+   ========================================================= */
+const API = 'https://api.github.com', BR = 'clips';
+const cache = {};
+let batches = [], clipIndex = {};
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-async function gh(path, opts = {}){
+async function gh(path, opts = {}, token = me && me.token){
   const r = await fetch(API + path, { ...opts, cache: 'no-store', headers: {
-    'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json',
+    'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) } });
   if (!r.ok) { let m = r.status + ''; try { m = (await r.json()).message || m; } catch(e){} const err = new Error(m); err.status = r.status; throw err; }
   return r;
 }
-const repoPath = () => `/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+const repoPath = (a = me) => `/repos/${encodeURIComponent(a.owner)}/${encodeURIComponent(a.repo)}`;
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
 async function raw(path){
   const r = await gh(`${repoPath()}/contents/${encPath(path)}?ref=${BR}`, { headers: { Accept: 'application/vnd.github.raw' } });
@@ -170,69 +427,262 @@ async function getVideo(path, name){
   cache[path] = { url: URL.createObjectURL(v), file: new File([v], name || path.split('/').pop(), { type: 'video/mp4' }) };
   return cache[path];
 }
-
-/* ---------- setup ---------- */
-function showSetup(on){
-  $('setup').classList.toggle('hidden', !on);
-  $('main').classList.toggle('hidden', on);
-  $('owner').value = cfg.owner; $('repo').value = cfg.repo; $('token').value = cfg.token;
+async function getImage(path){
+  if (cache[path]) return cache[path].url;
+  const blob = await raw(path);
+  cache[path] = { url: URL.createObjectURL(blob) };
+  return cache[path].url;
 }
-$('gear').onclick = () => showSetup($('setup').classList.contains('hidden'));
-$('saveSetup').onclick = async () => {
-  cfg = { owner: $('owner').value.trim(), repo: $('repo').value.trim(), token: $('token').value.trim() };
-  if (!cfg.owner || !cfg.repo || !cfg.token) return toast('Fill in all three boxes.');
-  try { await gh(repoPath()); } catch(e){ return toast('Could not reach your repo: ' + e.message, 5000); }
-  store.set('owner', cfg.owner); store.set('repo', cfg.repo); store.set('token', cfg.token);
-  toast('All set!'); showSetup(false); refresh();
-};
 
-/* ---------- make clips ---------- */
-$('paste').onclick = async () => {
-  try { $('url').value = (await navigator.clipboard.readText()).trim(); }
-  catch(e){ $('url').focus(); toast('Long-press the box and tap Paste.'); }
-};
-$('make').onclick = async () => {
-  const url = $('url').value.trim();
-  if (!/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d+/.test(url)) return toast('Paste a Twitch VOD link like twitch.tv/videos/123...');
-  const b = $('make'); b.disabled = true; b.textContent = 'Starting...';
-  try {
-    await gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST',
-      body: JSON.stringify({ ref: 'main', inputs: { url, count: $('count').value, length: $('length').value, layout: $('layout').value } }) });
-    toast('Started! Clips take about 15–25 minutes. You can close the app.', 5000);
-    $('url').value = '';
-    setTimeout(loadRuns, 4000);
-  } catch(e){ toast('Could not start: ' + e.message, 5000); }
-  b.disabled = false; b.textContent = 'Make clips';
-};
-
+/* =========================================================
+   UI helpers
+   ========================================================= */
+function toast(msg, ms = 3000){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
+}
+function openSheet(html){ $('sheet').innerHTML = '<div class="grab"></div>' + html; $('sheet').classList.remove('hidden'); $('scrim').classList.remove('hidden'); }
+function closeSheet(){ $('sheet').classList.add('hidden'); $('scrim').classList.add('hidden'); $('sheet').innerHTML = ''; }
+$('scrim').onclick = closeSheet;
+function capCaption(text, limit = 100){
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const tags = text.match(/#\w+/g) || [];
+  let words = text.replace(/#\w+/g, '').replace(/\s+/g, ' ').trim();
+  if (words.length > limit) { let cut = words.slice(0, limit - 1); const sp = cut.lastIndexOf(' '); return (sp > 0 ? cut.slice(0, sp) : cut).replace(/[ ,.\-|:]+$/, '') + '…'; }
+  for (const t of tags) if (words.length + 1 + t.length <= limit) words += ' ' + t;
+  return words;
+}
+function copyText(text, msg){ navigator.clipboard.writeText(text).then(() => msg && toast(msg)).catch(() => toast('Press and hold the caption to copy it')); }
 function ago(t){
   const m = Math.round((Date.now() - (typeof t === 'number' ? t * 1000 : new Date(t))) / 60000);
   return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
 }
-async function loadRuns(){
+
+/* =========================================================
+   Sign in screen
+   ========================================================= */
+let formFor = null;   // account being re-entered (not remembered)
+function showLogin(){
+  me = null;
+  $('app').classList.add('hidden'); $('login').classList.remove('hidden');
+  const accts = loadAccounts();
+  $('savedAccounts').innerHTML = accts.length ? `<h2>Welcome back</h2>` + accts.map(a => `
+    <button class="acct" data-acct="${esc(a.id)}">
+      <img src="${avatar(a.owner)}" alt="" onerror="this.style.visibility='hidden'">
+      <span><b>${esc(a.owner)}</b><small>${a.enc ? 'PIN locked' : a.tok ? 'Signed in on this phone' : 'Needs your token'}</small></span>
+      <span class="go">Continue</span>
+    </button>`).join('') + `<button class="btn btn-line" id="addAcct" style="margin-top:14px">Add another account</button>` : '';
+  const showForm = !accts.length;
+  $('signInForm').classList.toggle('hidden', !showForm);
+  resetForm();
+  if (accts.length) $('addAcct').onclick = () => { $('savedAccounts').classList.add('hidden'); $('signInForm').classList.remove('hidden'); $('fCancel').classList.remove('hidden'); };
+  $('savedAccounts').classList.remove('hidden');
+}
+let wizUser = null;   // public profile found in step 1
+function goStep(n){
+  document.querySelectorAll('#signInForm .step').forEach(el => el.classList.toggle('hidden', +el.dataset.step !== n));
+  [...$('steps').children].forEach((d, i) => d.classList.toggle('on', i < n));
+  $('steps').classList.toggle('hidden', !!formFor);
+  if (n === 3) {
+    const repo = $('fRepo').value.trim() || 'clipmaker-cloud';
+    $('repoName').textContent = repo;
+    const q = new URLSearchParams({ name: 'ClipMaker phone app', description: `Lets the ClipMaker app use ${repo}`, expires_in: '366', contents: 'write', actions: 'write' });
+    $('tokLink').href = 'https://github.com/settings/personal-access-tokens/new?' + q;
+  }
+  $('fErr').classList.add('hidden');
+  window.scrollTo({ top: $('signInForm').offsetTop - 20, behavior: 'smooth' });
+}
+function resetForm(acct){
+  formFor = acct || null; wizUser = null;
+  $('fOwner').value = acct ? acct.owner : '';
+  $('fRepo').value = acct ? acct.repo : 'clipmaker-cloud';
+  $('fToken').value = ''; $('fRemember').checked = true; $('fUsePin').checked = false;
+  $('whoCard').innerHTML = ''; $('s1Next').textContent = 'Find my account'; $('s2Guide').classList.add('hidden');
+  $('s3Kicker').textContent = acct ? `Signing in as ${acct.owner}` : 'Step 3 of 3';
+  $('formTitle').textContent = acct ? 'Paste your token' : 'Make your sign-in key';
+  $('s3Back').classList.toggle('hidden', !!acct);
+  $('fCancel').classList.toggle('hidden', !loadAccounts().length);
+  goStep(acct ? 3 : 1);
+}
+$('fOwner').addEventListener('input', () => { wizUser = null; $('whoCard').innerHTML = ''; $('s1Next').textContent = 'Find my account'; });
+$('s1Next').onclick = async () => {
+  if (wizUser) return goStep(2);
+  const name = $('fOwner').value.trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').split('/')[0];
+  if (!name) return toast('Type your GitHub username');
+  const btn = $('s1Next'); btn.disabled = true; btn.textContent = 'Looking…';
   try {
-    const r = await (await gh(repoPath() + '/actions/workflows/make-clips.yml/runs?per_page=5')).json();
-    const recent = (r.workflow_runs || []).filter(x => x.status !== 'completed' || Date.now() - new Date(x.updated_at) < 6 * 3600e3);
-    $('runs').innerHTML = recent.length ? recent.map(x => {
-      const running = x.status !== 'completed', ok = x.conclusion === 'success';
-      const vod = (x.display_title || '').replace('Clips for ', '');
-      const label = running ? (x.status === 'queued' ? 'Waiting to start' : 'Making clips...') : ok ? 'Done, see below' : 'Failed';
-      return `<div class="card status"><span class="dot ${running ? 'run' : ok ? 'ok' : 'bad'}"></span>
-        <div style="min-width:0"><b>${esc(label)}</b><div class="mute" style="font-size:13px;overflow-wrap:anywhere">${esc(vod)} · started ${ago(x.created_at)}</div>
-        ${!running && !ok ? `<a href="${esc(x.html_url)}" target="_blank" rel="noopener" style="font-size:13px">See what went wrong</a>` : ''}</div></div>`;
-    }).join('') : '<p>Nothing running.</p>';
-    if (recent.some(x => x.status !== 'completed')) { clearTimeout(loadRuns._h); loadRuns._h = setTimeout(() => { loadRuns(); loadClips(); }, 30000); }
-  } catch(e){ $('runs').innerHTML = `<p>Couldn't check: ${esc(e.message)}</p>`; }
+    const r = await fetch('https://api.github.com/users/' + encodeURIComponent(name));
+    if (r.status === 404) throw new Error(`No GitHub account is called “${name}”. Check the spelling.`);
+    if (!r.ok) { wizUser = { login: name }; btn.disabled = false; return goStep(2); }   // rate-limited: just continue
+    const u = await r.json(); wizUser = u; $('fOwner').value = u.login;
+    $('whoCard').innerHTML = `<div class="who-card"><img src="${esc(u.avatar_url)}" alt=""><div><b>${esc(u.name || u.login)}</b><br><small class="muted">@${esc(u.login)}</small></div></div>`;
+    btn.textContent = 'Yes, that’s me';
+  } catch(e){ toast(e.message, 4500); btn.textContent = 'Find my account'; }
+  btn.disabled = false;
+};
+$('s2Have').onclick = () => goStep(3);
+$('s2New').onclick = () => { $('s2Guide').classList.remove('hidden'); $('s2Guide').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('s2Done').onclick = () => goStep(3);
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => goStep(+b.dataset.back));
+$('tokPaste').onclick = async () => {
+  try { $('fToken').value = (await navigator.clipboard.readText()).trim(); }
+  catch(e){ $('fToken').focus(); toast('Press and hold the box, then tap Paste'); }
+};
+function formError(html){ $('fErr').innerHTML = html; $('fErr').classList.remove('hidden'); $('fErr').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+$('fCancel').onclick = () => { $('signInForm').classList.add('hidden'); $('savedAccounts').classList.remove('hidden'); };
+
+$('savedAccounts').addEventListener('click', async e => {
+  const b = e.target.closest('[data-acct]'); if (!b) return;
+  const a = loadAccounts().find(x => x.id === b.dataset.acct); if (!a) return;
+  if (a.enc) {
+    const pin = await askPin('Enter PIN', `Unlock ${a.owner}`);
+    if (!pin) return;
+    try { const token = await unlockToken(a.enc, pin); return startSession(a, token); }
+    catch(err){ pinFail(); return toast('Wrong PIN'); }
+  }
+  if (a.tok) return startSession(a, a.tok);
+  resetForm(a); $('savedAccounts').classList.add('hidden'); $('signInForm').classList.remove('hidden');
+});
+
+$('fSubmit').onclick = async () => {
+  const owner = $('fOwner').value.trim().replace(/^@/, ''), repo = $('fRepo').value.trim() || 'clipmaker-cloud', token = $('fToken').value.trim();
+  if (!owner) return goStep(1);
+  if (!token) return formError('Paste your token first. It starts with <b>github_pat_</b>.');
+  if (!/^(github_pat_|ghp_)/.test(token)) return formError('That doesn’t look like a token. Copy the whole thing GitHub shows after <b>Generate token</b>; it starts with <b>github_pat_</b>.');
+  const btn = $('fSubmit'); btn.disabled = true; btn.textContent = 'Checking…'; $('fErr').classList.add('hidden');
+  const fail = html => { btn.disabled = false; btn.textContent = 'Sign in'; formError(html); };
+  try {
+    const r = await (await gh(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {}, token)).json();
+    if (r.owner && r.owner.login.toLowerCase() !== owner.toLowerCase()) return fail('That clip maker belongs to someone else. Use the copy under your own account.');
+  } catch(e){
+    if (e.status === 401) return fail('GitHub didn’t accept that token. It may be cut off or expired. Make a new one with the button above and paste it again.');
+    if (e.status === 404) return fail(`This token can’t see <b>${esc(owner)}/${esc(repo)}</b>. Either the clip maker isn’t set up yet (go Back to step 2), or on the token page you didn’t choose <b>${esc(repo)}</b> under Repository access.`);
+    return fail(esc(e.message));
+  }
+  try { await gh(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/workflows`, {}, token); }
+  catch(e){ if (e.status === 403 || e.status === 404) return fail('Almost there: the token is missing <b>Actions</b> access. Make a new one with the button above; it fills that in for you.'); }
+  btn.disabled = false; btn.textContent = 'Sign in';
+  const id = owner.toLowerCase(), remember = $('fRemember').checked;
+  const acct = { id, owner, repo, remember, tok: null, enc: null };
+  if (remember && $('fUsePin').checked) {
+    const pin = await askPin('Create a PIN', '4 digits to unlock this account');
+    if (!pin) { btn.disabled = false; btn.textContent = 'Sign in'; return; }
+    const again = await askPin('Confirm PIN', 'Enter it once more');
+    if (again !== pin) { btn.disabled = false; btn.textContent = 'Sign in'; return toast('PINs didn’t match'); }
+    acct.enc = await lockToken(token, pin);
+  } else if (remember) acct.tok = token;
+  const list = loadAccounts().filter(a => a.id !== id); list.unshift(acct); saveAccounts(list);
+  btn.disabled = false; btn.textContent = 'Sign in';
+  startSession(acct, token);
+};
+
+function startSession(acct, token){
+  me = { id: acct.id, owner: acct.owner, repo: acct.repo, token };
+  SS.set('cm_session', JSON.stringify(me));
+  LS.set('cm_last', acct.id);
+  Object.keys(cache).forEach(k => { try { URL.revokeObjectURL(cache[k].url); } catch(e){} delete cache[k]; });
+  batches = []; clipIndex = {};
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('meAvatar').src = avatar(me.owner); $('meName').textContent = me.owner; $('meRepo').textContent = me.repo;
+  $('clips').innerHTML = ''; refresh();
+}
+function signOut(){
+  SS.del('cm_session');
+  const list = loadAccounts().map(a => a.id === me.id && !a.remember ? { ...a, tok: null } : a); saveAccounts(list);
+  closeSheet(); showLogin(); toast('Signed out');
 }
 
-/* ---------- clips list ---------- */
+/* PIN pad */
+let pinResolve = null, pinVal = '';
+$('pad').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('');
+function drawDots(){ [...$('pinDots').children].forEach((d, i) => d.classList.toggle('on', i < pinVal.length)); }
+function askPin(title, sub){
+  pinVal = ''; drawDots(); $('pinTitle').textContent = title; $('pinSub').textContent = sub || '';
+  $('pinSheet').classList.remove('hidden'); $('pinScrim').classList.remove('hidden');
+  return new Promise(res => { pinResolve = res; });
+}
+function endPin(v){ $('pinSheet').classList.add('hidden'); $('pinScrim').classList.add('hidden'); const r = pinResolve; pinResolve = null; r && r(v); }
+function pinFail(){ const d = $('pinDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+$('pad').addEventListener('click', e => {
+  const k = e.target.closest('[data-k]'); if (!k) return;
+  if (k.dataset.k === '⌫') pinVal = pinVal.slice(0, -1); else if (pinVal.length < 4) pinVal += k.dataset.k;
+  drawDots(); if (pinVal.length === 4) setTimeout(() => endPin(pinVal), 120);
+});
+$('pinCancel').onclick = () => endPin(null);
+$('pinScrim').onclick = () => endPin(null);
+
+/* Account menu */
+$('menuBtn').onclick = () => {
+  const a = loadAccounts().find(x => x.id === me.id) || {};
+  openSheet(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><img class="avatar" src="${avatar(me.owner)}" alt=""><div><h3 style="margin:0">${esc(me.owner)}</h3><small class="muted">${esc(me.repo)} · ${a.enc ? 'PIN locked' : a.remember ? 'stays signed in' : 'signs out when closed'}</small></div></div>
+    <button class="menu-item" id="mSwitch">Switch account</button>
+    <button class="menu-item" id="mOut">Sign out</button>
+    <button class="menu-item danger" id="mForget">Remove this account from this phone</button>`);
+  $('mSwitch').onclick = () => { SS.del('cm_session'); closeSheet(); showLogin(); };
+  $('mOut').onclick = signOut;
+  $('mForget').onclick = () => {
+    if (!confirm(`Remove ${me.owner} from this phone? Your clips stay safe in the cloud.`)) return;
+    saveAccounts(loadAccounts().filter(x => x.id !== me.id)); SS.del('cm_session'); closeSheet(); showLogin(); toast('Account removed from this phone');
+  };
+};
+
+/* =========================================================
+   Make clips
+   ========================================================= */
+const opts = { count: '10', length: '40', layout: 'fit' };
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  opts[c.dataset.opt] = c.dataset.v;
+  document.querySelectorAll(`.chip[data-opt="${c.dataset.opt}"]`).forEach(x => x.setAttribute('aria-pressed', x === c));
+});
+$('paste').onclick = async () => {
+  try { $('url').value = (await navigator.clipboard.readText()).trim(); }
+  catch(e){ $('url').focus(); toast('Press and hold the box, then tap Paste'); }
+};
+$('make').onclick = async () => {
+  let url = $('url').value.trim();
+  if (/^twitch\.tv/.test(url) || /^www\.twitch\.tv/.test(url)) url = 'https://' + url;
+  if (!/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d+/.test(url)) return toast('Paste a Twitch VOD link (twitch.tv/videos/…)');
+  const b = $('make'); b.disabled = true; b.textContent = 'Starting…';
+  try {
+    await gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST',
+      body: JSON.stringify({ ref: 'main', inputs: { url, count: opts.count, length: opts.length, layout: opts.layout } }) });
+    toast('Making clips. They’ll show up here in about 15 minutes', 4500);
+    $('url').value = ''; setTimeout(loadRuns, 4000);
+  } catch(e){ toast('Couldn’t start: ' + e.message, 4500); }
+  b.disabled = false; b.textContent = 'Make clips';
+};
+
+async function loadRuns(){
+  if (!me) return;
+  try {
+    const r = await (await gh(repoPath() + '/actions/workflows/make-clips.yml/runs?per_page=5')).json();
+    const recent = (r.workflow_runs || []).filter(x => x.status !== 'completed' || Date.now() - new Date(x.updated_at) < 3 * 3600e3);
+    $('runsWrap').classList.toggle('hidden', !recent.length);
+    $('runs').innerHTML = recent.map(x => {
+      const running = x.status !== 'completed', ok = x.conclusion === 'success';
+      const vod = (x.display_title || '').replace('Clips for ', '').replace(/^https?:\/\/(www\.)?/, '');
+      const mins = Math.round((Date.now() - new Date(x.created_at)) / 60000);
+      const label = running ? (x.status === 'queued' ? 'Waiting to start' : `Making clips · ${mins} min in`) : ok ? 'Done' : 'Didn’t finish';
+      return `<div class="run ${running ? '' : ok ? 'done' : 'bad'}"><div style="flex:1;min-width:0"><b>${esc(label)}</b><small>${esc(vod)}</small><div class="bar"><i></i></div>
+        ${!running && !ok ? `<small><a href="${esc(x.html_url)}" target="_blank" rel="noopener">See what went wrong</a></small>` : ''}</div></div>`;
+    }).join('');
+    if (recent.some(x => x.status !== 'completed')) { clearTimeout(loadRuns._h); loadRuns._h = setTimeout(() => { loadRuns(); loadClips(); }, 30000); }
+  } catch(e){ if (e.status === 401) { toast('Your token stopped working. Sign in again'); signOut(); } }
+}
+
+/* =========================================================
+   Clips grid
+   ========================================================= */
 async function loadClips(){
+  if (!me) return;
+  const who = me.id;
   try {
     let root;
     try { root = await (await gh(`${repoPath()}/contents/?ref=${BR}`)).json(); }
     catch(e){ if (e.status === 404) root = []; else throw e; }
     const dirs = root.filter(x => x.type === 'dir').map(x => x.name).sort().reverse();
-    batches = (await Promise.all(dirs.map(async dir => {
+    const got = (await Promise.all(dirs.map(async dir => {
       try {
         const list = await (await gh(`${repoPath()}/contents/${encPath(dir)}?ref=${BR}`)).json();
         const files = {}; list.forEach(f => files[f.name] = { sha: f.sha, size: f.size, path: f.path });
@@ -242,253 +692,201 @@ async function loadClips(){
         return meta.clips.length ? { dir, meta, files } : null;
       } catch(e){ return null; }
     }))).filter(Boolean);
-    render();
-  } catch(e){ $('clips').innerHTML = `<p>Couldn't load clips: ${esc(e.message)}</p>`; }
+    if (!me || me.id !== who) return;   // switched accounts meanwhile
+    batches = got; render();
+  } catch(e){ $('clips').innerHTML = `<div class="empty"><b>Couldn’t load your clips</b>${esc(e.message)}</div>`; }
 }
 
 function render(){
   clipIndex = {};
-  $('clips').innerHTML = batches.length ? batches.map(b => `
-    <div class="card">
-      <div class="hdr"><div style="min-width:0"><b>${esc(b.meta.title)}</b><div class="mute" style="font-size:13px">${ago(b.meta.created)} · ${b.meta.clips.length} clips</div></div>
-        <button class="trash small" data-trashall="${esc(b.dir)}">Trash all</button></div>
-      ${b.meta.clips.map(c => {
-        const key = b.dir + '/' + c.file; clipIndex[key] = { b, c };
-        return `<div class="clip card" data-key="${esc(key)}">
-          <div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="sel" data-sel="${esc(key)}" aria-label="Select clip">
-            <div style="min-width:0"><div class="t">${esc(c.title)}</div><div class="cap">${esc(capCaption(c.caption))}</div>
-            <div class="meta">at ${esc(c.start)} · ${((b.files[c.file]?.size || 0) / 1e6).toFixed(0)} MB</div></div></div>
-          <div data-slot></div>
-          <button class="ghost" data-act="watch">&#9654; Watch</button>
-          <div class="row"><button class="keep" data-act="keep">Keep</button><button class="post" data-act="post">Post</button><button class="trash" data-act="trash">Trash</button></div>
-        </div>`; }).join('')}
-    </div>`).join('') : '<p>No clips waiting. Make some above!</p>';
+  if (!batches.length) {
+    $('clips').innerHTML = `<div class="empty"><b>No clips waiting</b>Paste a VOD link above and your best moments land here.</div>`;
+    return updateSel();
+  }
+  $('clips').innerHTML = batches.map(b => `
+    <div class="batch-head"><b>${esc(b.meta.title)}</b><small>${ago(b.meta.created)} · ${b.meta.clips.length}</small></div>
+    <div class="grid">${b.meta.clips.map(c => {
+      const key = b.dir + '/' + c.file; clipIndex[key] = { b, c };
+      return `<button class="tile" data-key="${esc(key)}" aria-label="${esc(c.title)}">
+        ${c.thumb && b.files[c.thumb] ? `<img data-thumb="${esc(b.dir + '/' + c.thumb)}" alt="">` : ''}
+        <span class="when">${esc(c.start)}</span><span class="tick"></span><span class="t">${esc(c.title)}</span></button>`;
+    }).join('')}</div>`).join('');
+  document.querySelectorAll('img[data-thumb]').forEach(async img => {
+    try { img.src = await getImage(img.dataset.thumb); } catch(e){ img.remove(); }
+  });
   updateSel();
 }
 
-/* ---------- delete helpers ---------- */
+/* selection */
+const selected = new Set();
+$('selectBtn').onclick = () => { document.body.classList.toggle('selecting'); if (!document.body.classList.contains('selecting')) selected.clear(); render(); };
+function updateSel(){
+  const on = document.body.classList.contains('selecting');
+  document.querySelectorAll('.tile').forEach(t => t.classList.toggle('sel', selected.has(t.dataset.key)));
+  $('selbar').classList.toggle('hidden', !on);
+  $('selCount').textContent = selected.size + ' selected';
+  $('selPost').disabled = $('selTrash').disabled = !selected.size;
+  $('selectBtn').textContent = on ? 'Done' : 'Select';
+}
+$('clips').addEventListener('click', e => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  const key = t.dataset.key;
+  if (document.body.classList.contains('selecting')) { selected.has(key) ? selected.delete(key) : selected.add(key); return updateSel(); }
+  openViewer(key);
+});
+$('selPost').onclick = () => { const keys = [...selected]; selected.clear(); document.body.classList.remove('selecting'); updateSel(); openBatch(keys); };
+$('selTrash').onclick = async () => {
+  const keys = [...selected]; if (!confirm(`Trash ${keys.length} clip${keys.length > 1 ? 's' : ''}? They’ll be deleted from the cloud.`)) return;
+  $('selTrash').disabled = true;
+  try { for (const k of keys) await removeClip(k); toast('Trashed'); } catch(e){ toast('Couldn’t trash: ' + e.message); }
+  selected.clear(); document.body.classList.remove('selecting'); render();
+};
+
+/* delete helpers */
 async function delFile(b, name){
   const f = b.files[name]; if (!f) return;
-  await gh(`${repoPath()}/contents/${encPath(f.path)}`, { method: 'DELETE',
-    body: JSON.stringify({ message: 'Remove ' + name, sha: f.sha, branch: BR }) });
+  await gh(`${repoPath()}/contents/${encPath(f.path)}`, { method: 'DELETE', body: JSON.stringify({ message: 'Remove ' + name, sha: f.sha, branch: BR }) });
   delete b.files[name];
-  if (cache[f.path]) { URL.revokeObjectURL(cache[f.path].url); delete cache[f.path]; }
+  if (cache[f.path]) { try { URL.revokeObjectURL(cache[f.path].url); } catch(e){} delete cache[f.path]; }
 }
 async function removeClip(key){
-  const { b, c } = clipIndex[key];
+  const hit = clipIndex[key]; if (!hit) return;
+  const { b, c } = hit;
   await delFile(b, c.file);
-  if (c.preview) await delFile(b, c.preview).catch(() => {});
+  for (const extra of [c.preview, c.thumb]) if (extra) await delFile(b, extra).catch(() => {});
   b.meta.clips = b.meta.clips.filter(x => x !== c);
-  if (!b.meta.clips.length) {             // last clip gone: clear the whole folder
-    for (const n of Object.keys(b.files)) await delFile(b, n).catch(() => {});
-    batches = batches.filter(x => x !== b);
-  }
-  render();
+  if (!b.meta.clips.length) { for (const n of Object.keys(b.files)) await delFile(b, n).catch(() => {}); batches = batches.filter(x => x !== b); }
+  delete clipIndex[key];
 }
 
-/* ---------- per-clip actions ---------- */
-$('clips').addEventListener('click', async ev => {
-  const btn = ev.target.closest('button'); if (!btn) return;
-  if (btn.dataset.trashall) {
-    const b = batches.find(x => x.dir === btn.dataset.trashall);
-    if (!b || !confirm(`Delete all ${b.meta.clips.length} clips from "${b.meta.title}"?`)) return;
-    btn.disabled = true; btn.textContent = 'Deleting...';
-    try { for (const n of Object.keys(b.files)) await delFile(b, n); batches = batches.filter(x => x !== b); render(); toast('Deleted.'); }
-    catch(e){ toast('Delete failed: ' + e.message); loadClips(); }
-    return;
-  }
-  const card = btn.closest('[data-key]'); if (!card) return;
-  const key = card.dataset.key, { b, c } = clipIndex[key], act = btn.dataset.act;
-
-  if (act === 'watch') {
-    const slot = card.querySelector('[data-slot]');
-    if (slot.innerHTML) { slot.innerHTML = ''; btn.innerHTML = '&#9654; Watch'; return; }
-    btn.disabled = true; btn.textContent = 'Loading...';
-    try {
-      const path = b.dir + '/' + (c.preview && b.files[c.preview] ? c.preview : c.file);
-      const v = await getVideo(path);
-      slot.innerHTML = `<video src="${v.url}" controls playsinline autoplay></video>`;
-      btn.textContent = 'Hide';
-    } catch(e){ toast('Could not load: ' + e.message); btn.innerHTML = '&#9654; Watch'; }
-    btn.disabled = false;
-  }
-
-  else if (act === 'trash') {
-    if (!confirm('Trash this clip? It will be deleted from the cloud.')) return;
-    btn.disabled = true;
-    try { await removeClip(key); toast('Trashed.'); } catch(e){ toast('Delete failed: ' + e.message); btn.disabled = false; }
-  }
-
-  else if (act === 'keep') {
-    const path = b.dir + '/' + c.file;
-    if (btn.dataset.ready) {
-      try {
-        await shareFile(cache[path].file, c.title);
-        await removeClip(key);
-        toast('Saved! Cleared from the cloud to free up space.');
-      } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
-      return;
-    }
-    btn.disabled = true; btn.textContent = 'Getting...';
-    try { await getVideo(path, c.file); btn.dataset.ready = 1; btn.textContent = 'Save to Photos'; }
-    catch(e){ toast('Could not get it: ' + e.message); btn.textContent = 'Keep'; }
-    btn.disabled = false;
-  }
-
-  else if (act === 'post') {
-    openQueue([key]);
-  }
-});
-
-async function shareFile(file, title){
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    await navigator.share({ files: [file], title });
-  } else {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-  }
+/* =========================================================
+   Viewer
+   ========================================================= */
+let cur = null;   // { key, b, c, saved }
+async function openViewer(key){
+  const hit = clipIndex[key]; if (!hit) return;
+  const { b, c } = hit; cur = { key, b, c, saved: false };
+  $('viewer').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  $('vTitle').textContent = c.title; $('vCap').textContent = capCaption(c.caption);
+  $('vMeta').textContent = `From ${c.start} · ${((b.files[c.file]?.size || 0) / 1e6).toFixed(0)} MB`;
+  $('vHint').classList.add('hidden'); $('vLoading').classList.remove('hidden'); $('vVideo').removeAttribute('src');
+  try {
+    const p = b.dir + '/' + (c.preview && b.files[c.preview] ? c.preview : c.file);
+    const v = await getVideo(p);
+    if (!cur || cur.key !== key) return;
+    $('vVideo').src = v.url; $('vLoading').classList.add('hidden');
+    $('vVideo').play().catch(() => {});
+  } catch(e){ $('vLoading').textContent = 'Couldn’t load this clip'; }
+  // start fetching the full-quality file in the background so Keep / Post are instant
+  getVideo(b.dir + '/' + c.file, c.file).catch(() => {});
 }
-
-/* ---------- posting queue (one or several clips) ---------- */
-let queue = null;
-function openQueue(keys){
-  queue = { keys, i: keys.length > 1 ? -1 : 0, posted: [], saved: false };
-  drawQueue();
+function closeViewer(){ $('viewer').classList.add('hidden'); document.body.style.overflow = ''; $('vVideo').pause(); cur = null; $('vLoading').textContent = 'Loading clip…'; }
+$('vClose').onclick = closeViewer;
+function hint(html){ $('vHint').innerHTML = html; $('vHint').classList.remove('hidden'); }
+async function fullFile(){
+  const p = cur.b.dir + '/' + cur.c.file;
+  if (!cache[p] || !cache[p].file) { hint('Getting the full-quality clip…'); await getVideo(p, cur.c.file); hint('Ready. Tap again'); return null; }
+  return cache[p].file;
 }
-function drawBatchIntro(){
-  const q = queue, el = $('queue'), n = q.keys.length;
-  const paths = q.keys.map(k => { const { b, c } = clipIndex[k]; return { path: b.dir + '/' + c.file, name: c.file }; });
-  const ready = paths.every(p => cache[p.path]);
-  el.innerHTML = `<div class="hdr"><b>Posting ${n} clips</b><button class="ghost small" id="qClose">Close</button></div>
-    <p style="font-size:14px">1. Get all ${n} videos (about ${Math.round(n * 15)} MB).<br>2. Save them all to Photos in one tap, ready for TikTok.<br>3. Post each one: captions are ready to paste.</p>
-    <button class="go ${ready ? 'hidden' : ''}" id="qGetAll">Get all ${n} videos</button>
-    <button class="tt ${ready ? '' : 'hidden'}" id="qSaveAll">Save all ${n} to Photos</button>
-    <button class="ghost ${ready ? '' : 'hidden'}" id="qStart">${q.saved ? 'Start posting' : 'Skip saving, start posting'}</button>`;
-  el.classList.remove('hidden');
-  $('qClose').onclick = closeQueue;
-  $('qGetAll').onclick = async () => {
-    const g = $('qGetAll'); g.disabled = true;
-    try {
-      for (let k = 0; k < paths.length; k++) { g.textContent = `Getting ${k + 1} of ${n}...`; await getVideo(paths[k].path, paths[k].name); }
-      drawBatchIntro();
-    } catch(e){ toast('Could not get a clip: ' + e.message); g.disabled = false; g.textContent = `Get all ${n} videos`; }
-  };
-  $('qSaveAll').onclick = async () => {
-    const files = paths.map(p => cache[p.path].file);
-    toast('Tap "Save ' + n + ' Videos" in the menu.', 4000);
-    try {
-      if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files });
-      else for (const f of files) await shareFile(f);
-      q.saved = true; toast('Saved to Photos!'); drawBatchIntro();
-    } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
-  };
-  $('qStart').onclick = () => { q.i = 0; drawQueue(); };
+async function share(file, title){
+  if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
 }
-function closeQueue(){ queue = null; $('queue').classList.add('hidden'); $('queue').innerHTML = ''; }
-function drawQueue(){
-  const q = queue, el = $('queue');
-  if (q.i < 0) return drawBatchIntro();
-  if (q.i >= q.keys.length) {
-    el.innerHTML = `<b style="font-size:18px">All done!</b>
-      <p>Delete the ${q.posted.length || q.keys.length} posted clip${q.keys.length > 1 ? 's' : ''} from the cloud to free up space?</p>
-      <button class="trash" id="qDel">Delete from cloud</button><button class="ghost" id="qKeep">Keep them for now</button>`;
-    el.classList.remove('hidden');
-    $('qDel').onclick = async () => {
-      $('qDel').disabled = true; $('qDel').textContent = 'Deleting...';
-      try { for (const k of q.keys) if (clipIndex[k]) await removeClip(k); toast('Deleted.'); } catch(e){ toast('Delete failed: ' + e.message); }
-      closeQueue();
-    };
-    $('qKeep').onclick = closeQueue;
-    return;
-  }
-  const key = q.keys[q.i], { b, c } = clipIndex[key], path = b.dir + '/' + c.file;
-  const ready = !!cache[path];
-  el.innerHTML = `<div class="hdr"><b>${q.keys.length > 1 ? `Clip ${q.i + 1} of ${q.keys.length}` : 'Post clip'}</b><button class="ghost small" id="qClose">Close</button></div>
-    <div class="t" style="font-weight:800;font-size:17px;margin-top:8px">${esc(c.title)}</div>
-    <div class="capbox" id="qCap">${esc(capCaption(c.caption))}</div><div class="mute" style="font-size:12px;margin-top:4px">${capCaption(c.caption).length}/100 characters</div>
-    <button class="ghost" id="qCopy">Copy caption</button>
-    <button class="go ${ready ? 'hidden' : ''}" id="qGet">Get video</button>
-    <div id="qBtns" class="${ready ? '' : 'hidden'}">
-      <button class="yt" id="qYT">&#9654; Share to YouTube</button>
-      <button class="tt" id="qTT">Post to TikTok</button>
-      <p id="qTip" style="font-size:13px">YouTube: pick <b>YouTube</b> in the share menu, then paste the caption.</p>
-    </div>
-    <button class="ghost" id="qNext">${q.i + 1 < q.keys.length ? 'Next clip' : 'Finish'}</button>`;
-  el.classList.remove('hidden');
-  const mark = () => { if (!q.posted.includes(key)) q.posted.push(key); };
-  $('qClose').onclick = closeQueue;
-  $('qCopy').onclick = () => copyCaption(capCaption(c.caption));
-  $('qNext').onclick = () => { q.i++; drawQueue(); };
-  $('qGet').onclick = async () => {
-    const g = $('qGet'); g.disabled = true; g.textContent = 'Getting video...';
-    try { await getVideo(path, c.file); g.classList.add('hidden'); $('qBtns').classList.remove('hidden'); }
-    catch(e){ toast('Could not get it: ' + e.message); g.textContent = 'Get video'; }
-    g.disabled = false;
-  };
-  $('qYT').onclick = async () => {
-    try { copyCaption(capCaption(c.caption), true); await shareFile(cache[path].file, c.title); mark(); }
-    catch(e){ if (e.name !== 'AbortError') toast(e.message); }
-  };
-  // TikTok can't receive videos from websites, so: save to Photos, then open the TikTok app.
-  if (q.saved) { $('qTT').dataset.step = 'open'; $('qTT').innerHTML = 'Open TikTok &#8599;';
-    $('qTip').innerHTML = 'Already saved to Photos. Tap <b>Open TikTok</b> → <b>+</b> → <b>Upload</b>, pick this clip, paste the caption.'; }
-  $('qTT').onclick = async () => {
-    const t = $('qTT');
-    if (t.dataset.step === 'open') {
-      copyCaption(capCaption(c.caption), true);
-      openTikTok();
-      mark();
-      if (!q.saved) { t.dataset.step = ''; t.textContent = 'Post to TikTok'; }
-      return;
-    }
-    copyCaption(capCaption(c.caption), true);
-    $('qTip').innerHTML = 'Tap <b>Save Video</b> in the menu that opens. TikTok opens next.';
-    toast('Tap "Save Video" in the menu. TikTok opens next.', 4000);
-    try {
-      await shareFile(cache[path].file, c.title);
-      t.dataset.step = 'open'; t.innerHTML = 'Open TikTok &#8599;';
-      $('qTip').innerHTML = 'Saved! Opening TikTok... If it doesn\'t open, tap <b>Open TikTok</b>. In TikTok tap <b>+</b> &rarr; <b>Upload</b> &rarr; your newest video, and paste the caption.';
-      mark();
-      setTimeout(() => { copyCaption(capCaption(c.caption), true); window.location.href = ttLink(); }, 400);
-      $('qTT').insertAdjacentHTML('afterend', `<button class="ghost small" id="qTry" style="margin-top:8px;width:100%">TikTok didn't open the camera? Try link ${((+store.get('ttlink')||0) % TT_LINKS.length) + 2 > TT_LINKS.length ? 1 : ((+store.get('ttlink')||0) % TT_LINKS.length) + 2} of ${TT_LINKS.length}</button>`);
-      $('qTry').onclick = () => { const n = ((+store.get('ttlink') || 0) + 1) % TT_LINKS.length; store.set('ttlink', n); copyCaption(capCaption(c.caption), true); window.location.href = TT_LINKS[n]; $('qTry').textContent = `Trying link ${n + 1} of ${TT_LINKS.length}... (the app remembers the last one you tried)`; };
-    } catch(e){
-      if (e.name !== 'AbortError') toast(e.message);
-      $('qTip').innerHTML = 'YouTube: pick <b>YouTube</b> in the share menu, then paste the caption.';
-    }
-  };
-}
+$('vKeep').onclick = async () => {
+  try { const f = await fullFile(); if (!f) return;
+    await share(f, cur.c.title); const k = cur.key; closeViewer(); await removeClip(k); render(); toast('Saved. Cleared from the cloud');
+  } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
+};
+$('vYT').onclick = async () => {
+  try { const f = await fullFile(); if (!f) return;
+    copyText(capCaption(cur.c.caption)); hint('Caption copied. Pick <b>YouTube</b>, then paste it.');
+    await share(f, cur.c.title);
+  } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
+};
+$('vTT').onclick = async () => {
+  try {
+    if (cur.saved) { copyText(capCaption(cur.c.caption)); window.location.href = ttLink(); return; }
+    const f = await fullFile(); if (!f) return;
+    copyText(capCaption(cur.c.caption)); hint('Tap <b>Save Video</b>. TikTok opens next.');
+    await share(f, cur.c.title);
+    cur.saved = true; hint('Saved. In TikTok tap <b>+</b> → <b>Upload</b> → newest video, paste the caption. Tap TikTok again if it didn’t open.');
+    setTimeout(() => { copyText(capCaption(cur.c.caption)); window.location.href = ttLink(); }, 400);
+  } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
+};
+$('vTrash').onclick = async () => {
+  if (!confirm('Trash this clip? It’ll be deleted from the cloud.')) return;
+  const k = cur.key; closeViewer();
+  try { await removeClip(k); render(); toast('Trashed'); } catch(e){ toast('Couldn’t trash: ' + e.message); }
+};
 const TT_LINKS = ['snssdk1233://studio/record', 'snssdk1233://studio/publish', 'snssdk1233://openRecord', 'snssdk1233://'];
-function ttLink(){ const i = +store.get('ttlink') || 0; return TT_LINKS[i % TT_LINKS.length]; }
-function openTikTok(){
-  // Try the app directly; if it doesn't open, fall back to TikTok's site (which hands off to the app).
-  const start = Date.now();
-  window.location.href = ttLink();
-  setTimeout(() => { if (!document.hidden && Date.now() - start < 2500) window.location.href = 'https://www.tiktok.com/upload'; }, 1500);
-}
-function copyCaption(text, quiet){
-  navigator.clipboard.writeText(text).then(() => { if (!quiet) toast('Caption copied!'); else toast('Caption copied — paste it when posting.'); })
-    .catch(() => toast('Press and hold the caption to copy it.'));
+function ttLink(){ const i = +(LS.get('cm_ttlink') || 0); return TT_LINKS[i % TT_LINKS.length]; }
+
+/* =========================================================
+   Posting several
+   ========================================================= */
+function openBatch(keys){
+  const items = keys.map(k => clipIndex[k]).filter(Boolean);
+  const n = items.length; if (!n) return;
+  const path = it => it.b.dir + '/' + it.c.file;
+  const state = { i: -1, saved: false };
+  const draw = () => {
+    if (state.i < 0) {
+      const ready = items.every(it => cache[path(it)] && cache[path(it)].file);
+      openSheet(`<h3>Post ${n} clips</h3><p class="muted" style="margin:0">Get them, save them all to Photos in one tap, then post each with its caption ready.</p>
+        <button class="btn btn-sun ${ready ? 'hidden' : ''}" id="bGet" style="margin-top:16px">Get ${n} clips (about ${n * 15} MB)</button>
+        <button class="btn btn-sun ${ready ? '' : 'hidden'}" id="bSave" style="margin-top:16px">${state.saved ? 'Saved to Photos ✓' : `Save all ${n} to Photos`}</button>
+        <button class="btn btn-soft ${ready ? '' : 'hidden'}" id="bStart" style="margin-top:10px">${state.saved ? 'Start posting' : 'Skip, start posting'}</button>`);
+      $('bGet').onclick = async () => { const g = $('bGet'); g.disabled = true;
+        try { for (let k = 0; k < n; k++) { g.textContent = `Getting ${k + 1} of ${n}…`; await getVideo(path(items[k]), items[k].c.file); } draw(); }
+        catch(e){ toast('Couldn’t get a clip: ' + e.message); g.disabled = false; g.textContent = `Get ${n} clips`; } };
+      $('bSave').onclick = async () => { const files = items.map(it => cache[path(it)].file);
+        try { if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files }); else for (const f of files) await share(f);
+          state.saved = true; toast('Saved to Photos'); draw(); } catch(e){ if (e.name !== 'AbortError') toast(e.message); } };
+      $('bStart').onclick = () => { state.i = 0; draw(); };
+      return;
+    }
+    if (state.i >= n) {
+      openSheet(`<h3>All posted</h3><p class="muted" style="margin:0">Clear these ${n} clips from the cloud to free up space?</p>
+        <button class="btn btn-sun" id="bDel" style="margin-top:16px">Clear from cloud</button><button class="btn btn-soft" id="bKeep" style="margin-top:10px">Keep them for now</button>`);
+      $('bDel').onclick = async () => { $('bDel').disabled = true; try { for (const k of keys) await removeClip(k); render(); toast('Cleared'); } catch(e){ toast(e.message); } closeSheet(); };
+      $('bKeep').onclick = closeSheet; return;
+    }
+    const it = items[state.i], cap = capCaption(it.c.caption);
+    openSheet(`<small class="muted">Clip ${state.i + 1} of ${n}</small><h3>${esc(it.c.title)}</h3>
+      <div class="capbox">${esc(cap)}</div><div class="count">${cap.length}/100 characters</div>
+      <div class="row"><button class="btn btn-soft" id="bCopy">Copy caption</button></div>
+      <div class="row"><button class="btn" id="bYT" style="background:#FF0033">YouTube</button>
+        <button class="btn" id="bTT" style="background:#000;box-shadow:inset 3px 0 #25F4EE,inset -3px 0 #FE2C55">${state.saved ? 'Open TikTok' : 'TikTok'}</button></div>
+      <button class="btn btn-sun" id="bNext" style="margin-top:12px">${state.i + 1 < n ? 'Next clip' : 'Finish'}</button>`);
+    $('bCopy').onclick = () => copyText(cap, 'Caption copied');
+    $('bYT').onclick = async () => { try { copyText(cap, 'Caption copied. Pick YouTube'); await share(cache[path(it)].file, it.c.title); } catch(e){ if (e.name !== 'AbortError') toast(e.message); } };
+    $('bTT').onclick = async () => {
+      copyText(cap);
+      if (state.saved) { window.location.href = ttLink(); return; }
+      try { await share(cache[path(it)].file, it.c.title); setTimeout(() => { window.location.href = ttLink(); }, 400); } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
+    };
+    $('bNext').onclick = () => { state.i++; draw(); };
+  };
+  draw();
 }
 
-/* ---------- select several ---------- */
-$('selectBtn').onclick = () => { document.body.classList.toggle('selecting'); updateSel(); };
-$('selCancel').onclick = () => { document.body.classList.remove('selecting'); document.querySelectorAll('.sel').forEach(x => x.checked = false); updateSel(); };
-$('clips').addEventListener('change', e => { if (e.target.classList.contains('sel')) updateSel(); });
-function selected(){ return [...document.querySelectorAll('.sel:checked')].map(x => x.dataset.sel); }
-function updateSel(){
-  const on = document.body.classList.contains('selecting'), n = selected().length;
-  $('selectBar').classList.toggle('hidden', !on);
-  $('selCount').textContent = n + ' selected';
-  $('selGo').disabled = !n; $('selGo').textContent = n ? `Post ${n} clip${n > 1 ? 's' : ''}` : 'Pick clips to post';
-  $('selectBtn').textContent = on ? 'Done' : 'Post several';
-}
-$('selGo').onclick = () => { const keys = selected(); $('selCancel').onclick(); openQueue(keys); };
-
+/* =========================================================
+   Start
+   ========================================================= */
 function refresh(){ loadRuns(); loadClips(); }
 $('refresh').onclick = refresh;
-document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg.token && !queue) refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me && $('sheet').classList.contains('hidden') && $('viewer').classList.contains('hidden')) refresh(); });
 
-if (cfg.owner && cfg.token) { showSetup(false); refresh(); } else showSetup(true);
+(function boot(){
+  try {
+    const s = JSON.parse(SS.get('cm_session') || 'null');
+    if (s && s.token && loadAccounts().some(a => a.id === s.id)) { const a = loadAccounts().find(x => x.id === s.id); return startSession(a, s.token); }
+  } catch(e){}
+  // remembered account without a PIN: go straight in
+  const last = loadAccounts().find(a => a.id === LS.get('cm_last'));
+  if (last && last.tok && !last.enc) return startSession(last, last.tok);
+  showLogin();
+})();
 }
 </script>
 </body>
