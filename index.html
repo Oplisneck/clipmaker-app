@@ -388,11 +388,14 @@ function drawQueue(){
       return;
     }
     copyCaption(c.caption, true);
-    $('qTip').innerHTML = 'TikTok step 1: tap <b>Save Video</b> in the menu that opens.';
+    $('qTip').innerHTML = 'Tap <b>Save Video</b> in the menu that opens. TikTok opens next.';
+    toast('Tap "Save Video" in the menu. TikTok opens next.', 4000);
     try {
       await shareFile(cache[path].file, c.title);
       t.dataset.step = 'open'; t.innerHTML = 'Open TikTok &#8599;';
-      $('qTip').innerHTML = 'Step 2: tap <b>Open TikTok</b>, then <b>+</b> &rarr; <b>Upload</b> &rarr; your newest video, and paste the caption.';
+      $('qTip').innerHTML = 'Saved! Opening TikTok... If it doesn\'t open, tap <b>Open TikTok</b>. In TikTok tap <b>+</b> &rarr; <b>Upload</b> &rarr; your newest video, and paste the caption.';
+      mark();
+      setTimeout(() => { copyCaption(c.caption, true); window.location.href = 'snssdk1233://'; }, 400);
     } catch(e){
       if (e.name !== 'AbortError') toast(e.message);
       $('qTip').innerHTML = 'YouTube: pick <b>YouTube</b> in the share menu, then paste the caption.';
