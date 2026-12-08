@@ -395,17 +395,21 @@ function drawQueue(){
       t.dataset.step = 'open'; t.innerHTML = 'Open TikTok &#8599;';
       $('qTip').innerHTML = 'Saved! Opening TikTok... If it doesn\'t open, tap <b>Open TikTok</b>. In TikTok tap <b>+</b> &rarr; <b>Upload</b> &rarr; your newest video, and paste the caption.';
       mark();
-      setTimeout(() => { copyCaption(c.caption, true); window.location.href = 'snssdk1233://'; }, 400);
+      setTimeout(() => { copyCaption(c.caption, true); window.location.href = ttLink(); }, 400);
+      $('qTT').insertAdjacentHTML('afterend', `<button class="ghost small" id="qTry" style="margin-top:8px;width:100%">TikTok didn't open the camera? Try link ${((+store.get('ttlink')||0) % TT_LINKS.length) + 2 > TT_LINKS.length ? 1 : ((+store.get('ttlink')||0) % TT_LINKS.length) + 2} of ${TT_LINKS.length}</button>`);
+      $('qTry').onclick = () => { const n = ((+store.get('ttlink') || 0) + 1) % TT_LINKS.length; store.set('ttlink', n); copyCaption(c.caption, true); window.location.href = TT_LINKS[n]; $('qTry').textContent = `Trying link ${n + 1} of ${TT_LINKS.length}... (the app remembers the last one you tried)`; };
     } catch(e){
       if (e.name !== 'AbortError') toast(e.message);
       $('qTip').innerHTML = 'YouTube: pick <b>YouTube</b> in the share menu, then paste the caption.';
     }
   };
 }
+const TT_LINKS = ['snssdk1233://studio/record', 'snssdk1233://studio/publish', 'snssdk1233://openRecord', 'snssdk1233://'];
+function ttLink(){ const i = +store.get('ttlink') || 0; return TT_LINKS[i % TT_LINKS.length]; }
 function openTikTok(){
   // Try the app directly; if it doesn't open, fall back to TikTok's site (which hands off to the app).
   const start = Date.now();
-  window.location.href = 'snssdk1233://';
+  window.location.href = ttLink();
   setTimeout(() => { if (!document.hidden && Date.now() - start < 2500) window.location.href = 'https://www.tiktok.com/upload'; }, 1500);
 }
 function copyCaption(text, quiet){
