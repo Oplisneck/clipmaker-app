@@ -1,1 +1,1 @@
-{"name":"ClipMaker","short_name":"ClipMaker","start_url":"./","display":"standalone","background_color":"#14052e","theme_color":"#14052e","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-180.png","sizes":"180x180","type":"image/png"}]}
+{"name": "ClearClips", "short_name": "ClearClips", "start_url": "./", "display": "standalone", "background_color": "#1A0B2E", "theme_color": "#1A0B2E", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}

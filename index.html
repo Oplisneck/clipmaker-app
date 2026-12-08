@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ClipMaker</title>
+<title>ClearClips</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ClipMaker">
+<meta name="apple-mobile-web-app-title" content="ClearClips">
 <meta name="theme-color" content="#1A0B2E">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Bungee&family=Luckiest+Guy&family=Manrope:wght@500;600;700;800&family=Permanent+Marker&family=Russo+One&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#1A0B2E; --dusk:#3B1466; --plum:#2A1048; --pink:#FF4F9A; --orange:#FFA24A; --cyan:#5CF2FF;
@@ -54,7 +54,7 @@ a{color:var(--cyan)}
   background:linear-gradient(transparent 0 0),repeating-linear-gradient(90deg,rgba(92,242,255,.35) 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,rgba(92,242,255,.35) 0 1px,transparent 1px 22px);
   transform:perspective(220px) rotateX(55deg);transform-origin:bottom;background-color:#1A0B2E;border-top:2px solid #FF4F9A}
 .wordmark{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;
-  font:400 clamp(58px,17vw,96px)/.9 var(--display);letter-spacing:.01em;color:#FFF6E8;
+  font:400 clamp(40px,12.5vw,72px)/1 'Bungee',var(--display);letter-spacing:0;color:#FFF6E8;
   text-shadow:0 2px 0 #FF4F9A,0 0 26px rgba(255,79,154,.55)}
 .wordmark small{display:block;font:700 14px/1.4 var(--ui);letter-spacing:.02em;color:#FFD9F0;text-shadow:none;margin-top:10px}
 .login-body{flex:1;padding:22px 20px calc(env(safe-area-inset-bottom) + 28px);max-width:520px;width:100%;margin:0 auto}
@@ -155,6 +155,15 @@ details.help li{margin:6px 0}
 .empty{text-align:center;padding:34px 20px;border-radius:var(--r-lg);border:1.5px dashed var(--line);color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
 
+.font-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}
+.font-head small{color:#E3D3FF;font-weight:700}
+.fonts{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:2px 18px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.fonts::-webkit-scrollbar{display:none}
+.font{flex:none;scroll-snap-align:start;width:112px;height:76px;border-radius:16px;display:grid;place-items:center;padding:6px;
+  background:linear-gradient(160deg,#3B1466,#14052e);border:2px solid transparent;color:#fff;font-size:22px;line-height:1;text-align:center;
+  -webkit-text-stroke:5px #000;paint-order:stroke fill;text-transform:uppercase}
+.font[aria-checked=true]{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,162,74,.25)}
+
 /* ---------- viewer ---------- */
 .viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
 .viewer video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -205,7 +214,7 @@ details.help li{margin:6px 0}
 <section id="login" class="hidden">
   <div class="horizon" aria-hidden="true">
     <div class="sun"></div><div class="grid"></div>
-    <div class="wordmark">CLIPMAKER<small>Your streams, cut into clips</small></div>
+    <div class="wordmark">CLEARCLIPS<small>Your streams, cut into clips</small></div>
   </div>
   <div class="login-body">
     <div id="savedAccounts"></div>
@@ -217,7 +226,7 @@ details.help li{margin:6px 0}
       <div class="step" data-step="1">
         <small class="kicker">Step 1 of 3</small>
         <h2>What's your GitHub username?</h2>
-        <p class="muted">ClipMaker runs on a free GitHub account. Your username is the name in your profile link: github.com/<b>yourname</b>.</p>
+        <p class="muted">ClearClips runs on a free GitHub account. Your username is the name in your profile link: github.com/<b>yourname</b>.</p>
         <div class="field"><label for="fOwner">GitHub username</label><input id="fOwner" autocapitalize="off" autocorrect="off" autocomplete="username" placeholder="e.g. Oplisneck"></div>
         <div id="whoCard"></div>
         <button class="btn btn-sun" id="s1Next" style="margin-top:16px">Find my account</button>
@@ -236,7 +245,7 @@ details.help li{margin:6px 0}
         <div id="s2Guide" class="hidden">
           <ol class="howto">
             <li><b>Accept the invite.</b> Oplisneck has to add you first. Check your email or <a href="https://github.com/notifications" target="_blank" rel="noopener">GitHub notifications</a> and tap Accept.</li>
-            <li><b>Copy the template.</b> <a href="https://github.com/Oplisneck/clipmaker-template/generate" target="_blank" rel="noopener">Open the ClipMaker template</a>. Name it <b>clipmaker-cloud</b>, pick <b>Private</b>, then tap <b>Create repository</b>.</li>
+            <li><b>Copy the template.</b> <a href="https://github.com/Oplisneck/clipmaker-template/generate" target="_blank" rel="noopener">Open the ClearClips template</a>. Name it <b>clipmaker-cloud</b>, pick <b>Private</b>, then tap <b>Create repository</b>.</li>
             <li><b>Come back here</b> and tap the button below.</li>
           </ol>
           <button class="btn btn-sun" id="s2Done" style="margin-top:6px">I made it</button>
@@ -307,6 +316,8 @@ details.help li{margin:6px 0}
         <button class="chip" data-opt="layout" data-v="fit" aria-pressed="true">Full frame</button>
         <button class="chip" data-opt="layout" data-v="crop" aria-pressed="false">Zoomed</button>
       </div>
+      <div class="font-head"><b>Caption font</b><small id="fontName">Classic</small></div>
+      <div class="fonts" id="fonts" role="radiogroup" aria-label="Caption font"></div>
       <button class="btn btn-sun" id="make">Make clips</button>
     </div>
 
@@ -487,7 +498,7 @@ function goStep(n){
   if (n === 3) {
     const repo = $('fRepo').value.trim() || 'clipmaker-cloud';
     $('repoName').textContent = repo;
-    const q = new URLSearchParams({ name: 'ClipMaker phone app', description: `Lets the ClipMaker app use ${repo}`, expires_in: '366', contents: 'write', actions: 'write' });
+    const q = new URLSearchParams({ name: 'ClearClips phone app', description: `Lets the ClearClips app use ${repo}`, expires_in: '366', contents: 'write', actions: 'write' });
     $('tokLink').href = 'https://github.com/settings/personal-access-tokens/new?' + q;
   }
   $('fErr').classList.add('hidden');
@@ -635,6 +646,26 @@ document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   opts[c.dataset.opt] = c.dataset.v;
   document.querySelectorAll(`.chip[data-opt="${c.dataset.opt}"]`).forEach(x => x.setAttribute('aria-pressed', x === c));
 });
+
+/* caption fonts (names must match the engine) */
+const FONTS = [
+  ['anton', 'Classic', "'Anton'", 1],
+  ['bebas', 'Clean', "'Bebas Neue'", 1.12],
+  ['archivo', 'Heavy', "'Archivo Black'", .82],
+  ['bangers', 'Comic', "'Bangers'", 1],
+  ['lucky', 'Bubbly', "'Luckiest Guy'", .86],
+  ['marker', 'Marker', "'Permanent Marker'", .82],
+  ['russo', 'Gamer', "'Russo One'", .84],
+];
+opts.font = FONTS.some(f => f[0] === LS.get('cm_font')) ? LS.get('cm_font') : 'anton';
+$('fonts').innerHTML = FONTS.map(([k, label, fam, sc]) =>
+  `<button class="font" role="radio" data-font="${k}" aria-label="${label}" style="font-family:${fam};font-size:${Math.round(22 * sc)}px">No way chat</button>`).join('');
+function drawFonts(){
+  document.querySelectorAll('.font').forEach(b => b.setAttribute('aria-checked', b.dataset.font === opts.font));
+  $('fontName').textContent = FONTS.find(f => f[0] === opts.font)[1];
+}
+$('fonts').addEventListener('click', e => { const b = e.target.closest('.font'); if (!b) return; opts.font = b.dataset.font; LS.set('cm_font', opts.font); drawFonts(); });
+drawFonts();
 $('paste').onclick = async () => {
   try { $('url').value = (await navigator.clipboard.readText()).trim(); }
   catch(e){ $('url').focus(); toast('Press and hold the box, then tap Paste'); }
@@ -645,8 +676,13 @@ $('make').onclick = async () => {
   if (!/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d+/.test(url)) return toast('Paste a Twitch VOD link (twitch.tv/videos/…)');
   const b = $('make'); b.disabled = true; b.textContent = 'Starting…';
   try {
-    await gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST',
-      body: JSON.stringify({ ref: 'main', inputs: { url, count: opts.count, length: opts.length, layout: opts.layout } }) });
+    const send = inputs => gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
+    const inputs = { url, count: opts.count, length: opts.length, layout: opts.layout, font: opts.font };
+    try { await send(inputs); }
+    catch(e){   // older clip makers don't know about fonts yet
+      if (e.status !== 422 || !/font|unexpected/i.test(e.message)) throw e;
+      delete inputs.font; await send(inputs); toast('Your clip maker needs an update for fonts, so this one uses Classic', 5000);
+    }
     toast('Making clips. They’ll show up here in about 15 minutes', 4500);
     $('url').value = ''; setTimeout(loadRuns, 4000);
   } catch(e){ toast('Couldn’t start: ' + e.message, 4500); }
