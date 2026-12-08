@@ -351,7 +351,7 @@ details.help li{margin:6px 0}
           <li><button class="text-btn" id="alertTest">Send a test alert</button></li>
         </ol>
       </div>
-      <p class="muted small-note">Uses the clip options above. Checks every 2 hours and whenever you open the app.</p>
+      <p class="muted small-note">Uses the clip options above. Checks every 8 hours, and when you open the app.</p>
     </section>
     <div id="runsWrap" class="hidden">
       <div class="section-head"><h2>In progress</h2></div>
@@ -1000,7 +1000,7 @@ async function loadAuto(){
     auto.settings = cfg.data; auto.sha = cfg.sha; drawAuto(state.data);
     if (cfg.data && cfg.data.auto) {   // check for a finished stream whenever the app opens
       const key = 'cm_autochk_' + me.id;
-      if (Date.now() - +(LS.get(key) || 0) > 90 * 60e3) { LS.set(key, Date.now()); kickAuto(); }
+      if (Date.now() - +(LS.get(key) || 0) > 4 * 3600e3) { LS.set(key, Date.now()); kickAuto(); }
     }
   } catch(e){ $('autoCard').classList.add('hidden'); }
 }
