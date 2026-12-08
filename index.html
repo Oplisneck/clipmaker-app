@@ -64,6 +64,15 @@ a{color:var(--cyan)}
 <section id="setup" class="hidden">
   <h2>One-time setup</h2>
   <div class="card">
+    <b>New here? Get your own clip maker first</b>
+    <ol>
+      <li>Accept the GitHub invite you got from <b>Oplisneck</b> (check your email or github.com/notifications).</li>
+      <li>Open <a href="https://github.com/Oplisneck/clipmaker-template/generate" target="_blank" rel="noopener">the ClipMaker template</a>, name it <b>clipmaker-cloud</b>, pick <b>Private</b>, and tap <b>Create repository</b>.</li>
+    </ol>
+    <p style="font-size:13px">Your clips, runs and free cloud time are all your own. Nobody else can see them.</p>
+  </div>
+  <div class="card">
+    <b>Sign in</b>
     <ol>
       <li>In Safari, open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub &rarr; new fine-grained token</a> (sign in if asked).</li>
       <li>Name it <b>ClipMaker</b>. Set expiration to 1 year.</li>
@@ -118,7 +127,7 @@ const store = {
   get(k){ try { return localStorage.getItem('cm_'+k) || ''; } catch(e){ return ''; } },
   set(k,v){ try { localStorage.setItem('cm_'+k, v); } catch(e){} }
 };
-let cfg = { owner: store.get('owner') || 'Oplisneck', repo: store.get('repo') || 'clipmaker-cloud', token: store.get('token') };
+let cfg = { owner: store.get('owner'), repo: store.get('repo') || 'clipmaker-cloud', token: store.get('token') };
 const API = 'https://api.github.com', BR = 'clips';
 const cache = {};          // path -> {url, file}
 let batches = [];          // [{dir, meta, files:{name:{sha,size,path}}}]
