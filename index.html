@@ -27,6 +27,8 @@ button{font:700 15px -apple-system,system-ui;border:0;border-radius:12px;padding
 .ghost{background:var(--panel2);color:#ffd6f5}
 .keep{background:linear-gradient(90deg,#00b3c8,#7ff6ff);color:#10042a}
 .post{background:linear-gradient(90deg,#ff2f6d,#ff9a3c)}
+.yt{background:#ff0033}
+.tt{background:#000;box-shadow:inset 3px 0 0 #25f4ee,inset -3px 0 0 #fe2c55}
 .trash{background:#5a1030}
 .small{white-space:nowrap;flex:none;padding:9px 12px;min-height:38px;font-size:14px;width:auto;margin:0}
 button:disabled{opacity:.55}
@@ -97,7 +99,7 @@ a{color:var(--cyan)}
 
   <div class="hdr"><h2>Your clips</h2>
     <div style="display:flex;gap:8px"><button class="ghost small" id="selectBtn">Post several</button><button class="ghost small" id="refresh">Refresh</button></div></div>
-  <p style="font-size:14px">&#9654; <b>Watch</b> first. <b>Keep</b> saves to Photos and clears it from the cloud. <b>Trash</b> deletes it without downloading. <b>Post</b> shares to TikTok or YouTube with the caption copied.</p>
+  <p style="font-size:14px">&#9654; <b>Watch</b> first. <b>Keep</b> saves to Photos and clears it from the cloud. <b>Trash</b> deletes it without downloading. <b>Post</b> sends it to YouTube or TikTok with the caption copied.</p>
   <div id="clips"><p>Loading...</p></div>
 </section>
 
@@ -353,25 +355,55 @@ function drawQueue(){
     <div class="t" style="font-weight:800;font-size:17px;margin-top:8px">${esc(c.title)}</div>
     <div class="capbox" id="qCap">${esc(c.caption)}</div>
     <button class="ghost" id="qCopy">Copy caption</button>
-    <button class="${ready ? 'post' : 'go'}" id="qShare">${ready ? 'Share to TikTok / YouTube' : 'Get video'}</button>
-    <p style="font-size:13px">In the share sheet pick <b>TikTok</b> or <b>YouTube</b>, then paste the caption. Want it on both? Tap Share again.</p>
+    <button class="go ${ready ? 'hidden' : ''}" id="qGet">Get video</button>
+    <div id="qBtns" class="${ready ? '' : 'hidden'}">
+      <button class="yt" id="qYT">&#9654; Share to YouTube</button>
+      <button class="tt" id="qTT">Post to TikTok</button>
+      <p id="qTip" style="font-size:13px">YouTube: pick <b>YouTube</b> in the share menu, then paste the caption.</p>
+    </div>
     <button class="ghost" id="qNext">${q.i + 1 < q.keys.length ? 'Next clip' : 'Finish'}</button>`;
   el.classList.remove('hidden');
+  const mark = () => { if (!q.posted.includes(key)) q.posted.push(key); };
   $('qClose').onclick = closeQueue;
   $('qCopy').onclick = () => copyCaption(c.caption);
   $('qNext').onclick = () => { q.i++; drawQueue(); };
-  $('qShare').onclick = async () => {
-    const s = $('qShare');
-    if (!cache[path]) {
-      copyCaption(c.caption, true);
-      s.disabled = true; s.textContent = 'Getting video...';
-      try { await getVideo(path, c.file); s.className = 'post'; s.textContent = 'Share to TikTok / YouTube'; }
-      catch(e){ toast('Could not get it: ' + e.message); s.textContent = 'Get video'; }
-      s.disabled = false; return;
-    }
-    try { copyCaption(c.caption, true); await shareFile(cache[path].file, c.title); if (!q.posted.includes(key)) q.posted.push(key); }
+  $('qGet').onclick = async () => {
+    const g = $('qGet'); g.disabled = true; g.textContent = 'Getting video...';
+    try { await getVideo(path, c.file); g.classList.add('hidden'); $('qBtns').classList.remove('hidden'); }
+    catch(e){ toast('Could not get it: ' + e.message); g.textContent = 'Get video'; }
+    g.disabled = false;
+  };
+  $('qYT').onclick = async () => {
+    try { copyCaption(c.caption, true); await shareFile(cache[path].file, c.title); mark(); }
     catch(e){ if (e.name !== 'AbortError') toast(e.message); }
   };
+  // TikTok can't receive videos from websites, so: save to Photos, then open the TikTok app.
+  $('qTT').onclick = async () => {
+    const t = $('qTT');
+    if (t.dataset.step === 'open') {
+      copyCaption(c.caption, true);
+      openTikTok();
+      mark();
+      t.dataset.step = ''; t.textContent = 'Post to TikTok';
+      return;
+    }
+    copyCaption(c.caption, true);
+    $('qTip').innerHTML = 'TikTok step 1: tap <b>Save Video</b> in the menu that opens.';
+    try {
+      await shareFile(cache[path].file, c.title);
+      t.dataset.step = 'open'; t.innerHTML = 'Open TikTok &#8599;';
+      $('qTip').innerHTML = 'Step 2: tap <b>Open TikTok</b>, then <b>+</b> &rarr; <b>Upload</b> &rarr; your newest video, and paste the caption.';
+    } catch(e){
+      if (e.name !== 'AbortError') toast(e.message);
+      $('qTip').innerHTML = 'YouTube: pick <b>YouTube</b> in the share menu, then paste the caption.';
+    }
+  };
+}
+function openTikTok(){
+  // Try the app directly; if it doesn't open, fall back to TikTok's site (which hands off to the app).
+  const start = Date.now();
+  window.location.href = 'snssdk1233://';
+  setTimeout(() => { if (!document.hidden && Date.now() - start < 2500) window.location.href = 'https://www.tiktok.com/upload'; }, 1500);
 }
 function copyCaption(text, quiet){
   navigator.clipboard.writeText(text).then(() => { if (!quiet) toast('Caption copied!'); else toast('Caption copied — paste it when posting.'); })
