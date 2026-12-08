@@ -107,7 +107,7 @@ a{color:var(--cyan)}
   <div id="runs"><p>Nothing running.</p></div>
 
   <div class="hdr"><h2>Your clips</h2>
-    <div style="display:flex;gap:8px"><button class="ghost small" id="selectBtn">Post several</button><button class="ghost small" id="refresh">Refresh</button></div></div>
+    <div style="display:flex;gap:8px"><button class="post small" id="selectBtn">Post several</button><button class="ghost small" id="refresh">Refresh</button></div></div>
   <p style="font-size:14px">&#9654; <b>Watch</b> first. <b>Keep</b> saves to Photos and clears it from the cloud. <b>Trash</b> deletes it without downloading. <b>Post</b> sends it to YouTube or TikTok with the caption copied.</p>
   <div id="clips"><p>Loading...</p></div>
 </section>
@@ -136,6 +136,18 @@ let clipIndex = {};        // key "dir/file" -> {batch, clip}
 function toast(msg, ms = 3200){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
+}
+function capCaption(text, limit = 100){
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const tags = text.match(/#\w+/g) || [];
+  let words = text.replace(/#\w+/g, '').replace(/\s+/g, ' ').trim();
+  if (words.length > limit) {
+    let cut = words.slice(0, limit - 1); cut = cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length).replace(/[ ,.\-|:]+$/, '');
+    return cut + '\u2026';
+  }
+  for (const t of tags) if (words.length + 1 + t.length <= limit) words += ' ' + t;
+  return words;
 }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function gh(path, opts = {}){
@@ -244,7 +256,7 @@ function render(){
         const key = b.dir + '/' + c.file; clipIndex[key] = { b, c };
         return `<div class="clip card" data-key="${esc(key)}">
           <div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="sel" data-sel="${esc(key)}" aria-label="Select clip">
-            <div style="min-width:0"><div class="t">${esc(c.title)}</div><div class="cap">${esc(c.caption)}</div>
+            <div style="min-width:0"><div class="t">${esc(c.title)}</div><div class="cap">${esc(capCaption(c.caption))}</div>
             <div class="meta">at ${esc(c.start)} · ${((b.files[c.file]?.size || 0) / 1e6).toFixed(0)} MB</div></div></div>
           <div data-slot></div>
           <button class="ghost" data-act="watch">&#9654; Watch</button>
@@ -339,12 +351,42 @@ async function shareFile(file, title){
 /* ---------- posting queue (one or several clips) ---------- */
 let queue = null;
 function openQueue(keys){
-  queue = { keys, i: 0, posted: [] };
+  queue = { keys, i: keys.length > 1 ? -1 : 0, posted: [], saved: false };
   drawQueue();
+}
+function drawBatchIntro(){
+  const q = queue, el = $('queue'), n = q.keys.length;
+  const paths = q.keys.map(k => { const { b, c } = clipIndex[k]; return { path: b.dir + '/' + c.file, name: c.file }; });
+  const ready = paths.every(p => cache[p.path]);
+  el.innerHTML = `<div class="hdr"><b>Posting ${n} clips</b><button class="ghost small" id="qClose">Close</button></div>
+    <p style="font-size:14px">1. Get all ${n} videos (about ${Math.round(n * 15)} MB).<br>2. Save them all to Photos in one tap, ready for TikTok.<br>3. Post each one: captions are ready to paste.</p>
+    <button class="go ${ready ? 'hidden' : ''}" id="qGetAll">Get all ${n} videos</button>
+    <button class="tt ${ready ? '' : 'hidden'}" id="qSaveAll">Save all ${n} to Photos</button>
+    <button class="ghost ${ready ? '' : 'hidden'}" id="qStart">${q.saved ? 'Start posting' : 'Skip saving, start posting'}</button>`;
+  el.classList.remove('hidden');
+  $('qClose').onclick = closeQueue;
+  $('qGetAll').onclick = async () => {
+    const g = $('qGetAll'); g.disabled = true;
+    try {
+      for (let k = 0; k < paths.length; k++) { g.textContent = `Getting ${k + 1} of ${n}...`; await getVideo(paths[k].path, paths[k].name); }
+      drawBatchIntro();
+    } catch(e){ toast('Could not get a clip: ' + e.message); g.disabled = false; g.textContent = `Get all ${n} videos`; }
+  };
+  $('qSaveAll').onclick = async () => {
+    const files = paths.map(p => cache[p.path].file);
+    toast('Tap "Save ' + n + ' Videos" in the menu.', 4000);
+    try {
+      if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files });
+      else for (const f of files) await shareFile(f);
+      q.saved = true; toast('Saved to Photos!'); drawBatchIntro();
+    } catch(e){ if (e.name !== 'AbortError') toast(e.message); }
+  };
+  $('qStart').onclick = () => { q.i = 0; drawQueue(); };
 }
 function closeQueue(){ queue = null; $('queue').classList.add('hidden'); $('queue').innerHTML = ''; }
 function drawQueue(){
   const q = queue, el = $('queue');
+  if (q.i < 0) return drawBatchIntro();
   if (q.i >= q.keys.length) {
     el.innerHTML = `<b style="font-size:18px">All done!</b>
       <p>Delete the ${q.posted.length || q.keys.length} posted clip${q.keys.length > 1 ? 's' : ''} from the cloud to free up space?</p>
@@ -362,7 +404,7 @@ function drawQueue(){
   const ready = !!cache[path];
   el.innerHTML = `<div class="hdr"><b>${q.keys.length > 1 ? `Clip ${q.i + 1} of ${q.keys.length}` : 'Post clip'}</b><button class="ghost small" id="qClose">Close</button></div>
     <div class="t" style="font-weight:800;font-size:17px;margin-top:8px">${esc(c.title)}</div>
-    <div class="capbox" id="qCap">${esc(c.caption)}</div>
+    <div class="capbox" id="qCap">${esc(capCaption(c.caption))}</div><div class="mute" style="font-size:12px;margin-top:4px">${capCaption(c.caption).length}/100 characters</div>
     <button class="ghost" id="qCopy">Copy caption</button>
     <button class="go ${ready ? 'hidden' : ''}" id="qGet">Get video</button>
     <div id="qBtns" class="${ready ? '' : 'hidden'}">
@@ -374,7 +416,7 @@ function drawQueue(){
   el.classList.remove('hidden');
   const mark = () => { if (!q.posted.includes(key)) q.posted.push(key); };
   $('qClose').onclick = closeQueue;
-  $('qCopy').onclick = () => copyCaption(c.caption);
+  $('qCopy').onclick = () => copyCaption(capCaption(c.caption));
   $('qNext').onclick = () => { q.i++; drawQueue(); };
   $('qGet').onclick = async () => {
     const g = $('qGet'); g.disabled = true; g.textContent = 'Getting video...';
@@ -383,20 +425,22 @@ function drawQueue(){
     g.disabled = false;
   };
   $('qYT').onclick = async () => {
-    try { copyCaption(c.caption, true); await shareFile(cache[path].file, c.title); mark(); }
+    try { copyCaption(capCaption(c.caption), true); await shareFile(cache[path].file, c.title); mark(); }
     catch(e){ if (e.name !== 'AbortError') toast(e.message); }
   };
   // TikTok can't receive videos from websites, so: save to Photos, then open the TikTok app.
+  if (q.saved) { $('qTT').dataset.step = 'open'; $('qTT').innerHTML = 'Open TikTok &#8599;';
+    $('qTip').innerHTML = 'Already saved to Photos. Tap <b>Open TikTok</b> → <b>+</b> → <b>Upload</b>, pick this clip, paste the caption.'; }
   $('qTT').onclick = async () => {
     const t = $('qTT');
     if (t.dataset.step === 'open') {
-      copyCaption(c.caption, true);
+      copyCaption(capCaption(c.caption), true);
       openTikTok();
       mark();
-      t.dataset.step = ''; t.textContent = 'Post to TikTok';
+      if (!q.saved) { t.dataset.step = ''; t.textContent = 'Post to TikTok'; }
       return;
     }
-    copyCaption(c.caption, true);
+    copyCaption(capCaption(c.caption), true);
     $('qTip').innerHTML = 'Tap <b>Save Video</b> in the menu that opens. TikTok opens next.';
     toast('Tap "Save Video" in the menu. TikTok opens next.', 4000);
     try {
@@ -404,9 +448,9 @@ function drawQueue(){
       t.dataset.step = 'open'; t.innerHTML = 'Open TikTok &#8599;';
       $('qTip').innerHTML = 'Saved! Opening TikTok... If it doesn\'t open, tap <b>Open TikTok</b>. In TikTok tap <b>+</b> &rarr; <b>Upload</b> &rarr; your newest video, and paste the caption.';
       mark();
-      setTimeout(() => { copyCaption(c.caption, true); window.location.href = ttLink(); }, 400);
+      setTimeout(() => { copyCaption(capCaption(c.caption), true); window.location.href = ttLink(); }, 400);
       $('qTT').insertAdjacentHTML('afterend', `<button class="ghost small" id="qTry" style="margin-top:8px;width:100%">TikTok didn't open the camera? Try link ${((+store.get('ttlink')||0) % TT_LINKS.length) + 2 > TT_LINKS.length ? 1 : ((+store.get('ttlink')||0) % TT_LINKS.length) + 2} of ${TT_LINKS.length}</button>`);
-      $('qTry').onclick = () => { const n = ((+store.get('ttlink') || 0) + 1) % TT_LINKS.length; store.set('ttlink', n); copyCaption(c.caption, true); window.location.href = TT_LINKS[n]; $('qTry').textContent = `Trying link ${n + 1} of ${TT_LINKS.length}... (the app remembers the last one you tried)`; };
+      $('qTry').onclick = () => { const n = ((+store.get('ttlink') || 0) + 1) % TT_LINKS.length; store.set('ttlink', n); copyCaption(capCaption(c.caption), true); window.location.href = TT_LINKS[n]; $('qTry').textContent = `Trying link ${n + 1} of ${TT_LINKS.length}... (the app remembers the last one you tried)`; };
     } catch(e){
       if (e.name !== 'AbortError') toast(e.message);
       $('qTip').innerHTML = 'YouTube: pick <b>YouTube</b> in the share menu, then paste the caption.';
