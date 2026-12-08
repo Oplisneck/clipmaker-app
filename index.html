@@ -164,6 +164,19 @@ details.help li{margin:6px 0}
   -webkit-text-stroke:5px #000;paint-order:stroke fill;text-transform:uppercase}
 .font[aria-checked=true]{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,162,74,.25)}
 
+.auto{margin-top:14px;border-radius:24px;padding:18px;background:rgba(255,255,255,.05);border:1.5px solid var(--line)}
+.auto.on{border-color:rgba(92,242,255,.45);background:linear-gradient(160deg,rgba(92,242,255,.08),rgba(255,255,255,.03))}
+.auto-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.auto h2{font:400 28px/1 var(--display);margin:0 0 4px;letter-spacing:.01em}
+.auto .muted{margin:0}
+.switch.bare{margin:0;padding:0}
+.prefix{display:flex;align-items:center;padding:0 2px 0 6px;color:var(--mute);font-weight:700}
+.auto-status{margin-top:12px;font-size:14px;font-weight:700;color:var(--cyan)}
+.topic{display:flex;gap:8px;align-items:center;margin-top:8px}
+.topic code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.3);font-size:14px;color:var(--ink)}
+.topic .paste{height:40px}
+.small-note{font-size:13px;margin-top:12px!important}
+
 /* ---------- viewer ---------- */
 .viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
 .viewer video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -321,6 +334,25 @@ details.help li{margin:6px 0}
       <button class="btn btn-sun" id="make">Make clips</button>
     </div>
 
+
+    <section class="auto" id="autoCard" aria-labelledby="autoH">
+      <div class="auto-top">
+        <div><h2 id="autoH">Auto clips</h2><p class="muted" id="autoSub">Makes clips from every new stream by itself.</p></div>
+        <label class="switch bare"><input type="checkbox" id="autoOn" aria-label="Auto clips"></label>
+      </div>
+      <div class="field"><label for="autoChan">Your Twitch channel</label>
+        <div class="link-row"><span class="prefix">twitch.tv/</span><input id="autoChan" autocapitalize="off" autocorrect="off" placeholder="yourchannel"></div></div>
+      <div class="auto-status hidden" id="autoStatus"></div>
+      <label class="switch"><span><b>Alert me when clips are ready</b><br><small class="muted">Free, through the ntfy app</small></span><input type="checkbox" id="alertOn"></label>
+      <div class="alert-help hidden" id="alertHelp">
+        <ol class="howto">
+          <li>Get the free <b>ntfy</b> app (<a href="https://docs.ntfy.sh/subscribe/phone/" target="_blank" rel="noopener">App Store / Google Play</a>) and allow notifications.</li>
+          <li>Tap <b>+</b> and subscribe to this topic:<div class="topic"><code id="alertTopic"></code><button class="paste" id="alertCopy">Copy</button></div></li>
+          <li><button class="text-btn" id="alertTest">Send a test alert</button></li>
+        </ol>
+      </div>
+      <p class="muted small-note">Uses the clip options above. Checks every 2 hours and whenever you open the app.</p>
+    </section>
     <div id="runsWrap" class="hidden">
       <div class="section-head"><h2>In progress</h2></div>
       <div id="runs"></div>
@@ -593,7 +625,7 @@ function startSession(acct, token){
   SS.set('cm_session', JSON.stringify(me));
   LS.set('cm_last', acct.id);
   Object.keys(cache).forEach(k => { try { URL.revokeObjectURL(cache[k].url); } catch(e){} delete cache[k]; });
-  batches = []; clipIndex = {};
+  batches = []; clipIndex = {}; auto = { settings: null, sha: null }; $('autoCard').classList.remove('hidden');
   $('login').classList.add('hidden'); $('app').classList.remove('hidden');
   $('meAvatar').src = avatar(me.owner); $('meName').textContent = me.owner; $('meRepo').textContent = me.repo;
   $('clips').innerHTML = ''; refresh();
@@ -922,10 +954,119 @@ function openBatch(keys){
   draw();
 }
 
+
+/* =========================================================
+   Auto clips (settings live in the user's own clip maker)
+   ========================================================= */
+let auto = { settings: null, sha: null };
+const b64enc = str => btoa(unescape(encodeURIComponent(str)));
+const b64dec = str => decodeURIComponent(escape(atob(str.replace(/\n/g, ''))));
+async function readConfig(name){
+  try { const f = await (await gh(`${repoPath()}/contents/config/${name}?ref=main`)).json(); return { data: JSON.parse(b64dec(f.content)), sha: f.sha }; }
+  catch(e){ if (e.status === 404) return { data: null, sha: null }; throw e; }
+}
+async function saveSettings(patch){
+  const next = { ...(auto.settings || {}), ...patch, app_url: location.origin + location.pathname };
+  const body = { message: 'Update ClearClips settings', branch: 'main', content: b64enc(JSON.stringify(next, null, 1)) };
+  if (auto.sha) body.sha = auto.sha;
+  try {
+    const r = await (await gh(`${repoPath()}/contents/config/settings.json`, { method: 'PUT', body: JSON.stringify(body) })).json();
+    auto.settings = next; auto.sha = r.content.sha; return true;
+  } catch(e){
+    if (e.status === 409 || e.status === 422) { const cur = await readConfig('settings.json'); auto.settings = cur.data; auto.sha = cur.sha; return saveSettings(patch); }
+    toast('Couldn’t save: ' + e.message); return false;
+  }
+}
+function drawAuto(state){
+  const st = auto.settings || {}, on = !!st.auto;
+  $('autoCard').classList.toggle('on', on);
+  $('autoOn').checked = on;
+  if (document.activeElement !== $('autoChan')) $('autoChan').value = st.channel || (auto.settings ? '' : me.owner.toLowerCase());
+  $('alertOn').checked = !!st.alert_topic;
+  $('alertHelp').classList.toggle('hidden', !st.alert_topic);
+  $('alertTopic').textContent = st.alert_topic || '';
+  $('autoSub').textContent = on ? `Watching twitch.tv/${st.channel}` : 'Makes clips from every new stream by itself.';
+  const s = $('autoStatus');
+  if (on) {
+    s.classList.remove('hidden');
+    s.textContent = state && state.checked ? `Last check ${ago(state.checked)}. New streams are clipped once they end.` : 'First check is running…';
+  } else s.classList.add('hidden');
+}
+async function loadAuto(){
+  const who = me.id;
+  try {
+    const [cfg, state] = await Promise.all([readConfig('settings.json'), readConfig('state.json')]);
+    if (!me || me.id !== who) return;
+    auto.settings = cfg.data; auto.sha = cfg.sha; drawAuto(state.data);
+    if (cfg.data && cfg.data.auto) {   // check for a finished stream whenever the app opens
+      const key = 'cm_autochk_' + me.id;
+      if (Date.now() - +(LS.get(key) || 0) > 90 * 60e3) { LS.set(key, Date.now()); kickAuto(); }
+    }
+  } catch(e){ $('autoCard').classList.add('hidden'); }
+}
+async function kickAuto(){
+  try { await gh(repoPath() + '/actions/workflows/auto-clip.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); return true; }
+  catch(e){ if (e.status === 404) toast('Your clip maker needs an update for auto clips'); return false; }
+}
+function clipOpts(){ return { count: opts.count, length: opts.length, layout: opts.layout, font: opts.font }; }
+$('autoOn').onchange = async () => {
+  const box = $('autoOn');
+  if (!box.checked) { box.disabled = true; await saveSettings({ auto: false }); box.disabled = false; drawAuto(); return toast('Auto clips off'); }
+  const channel = $('autoChan').value.trim().replace(/^@/, '').replace(/^(https?:\/\/)?(www\.)?twitch\.tv\//i, '').split(/[/?]/)[0].toLowerCase();
+  if (!/^[a-z0-9_]{3,25}$/.test(channel)) { box.checked = false; $('autoChan').focus(); return toast('Type your Twitch channel name first'); }
+  const latest = await new Promise(res => {
+    openSheet(`<h3>Turn on auto clips</h3><p class="muted" style="margin:0">From now on, every stream on <b>twitch.tv/${esc(channel)}</b> gets clipped after it ends.</p>
+      <button class="btn btn-sun" id="aNew" style="margin-top:16px">Start with my next stream</button>
+      <button class="btn btn-soft" id="aLatest" style="margin-top:10px">Also clip my last stream now</button>
+      <button class="btn btn-line" id="aCancel" style="margin-top:10px">Cancel</button>`);
+    $('aNew').onclick = () => { closeSheet(); res(false); };
+    $('aLatest').onclick = () => { closeSheet(); res(true); };
+    $('aCancel').onclick = () => { closeSheet(); res(null); };
+  });
+  if (latest === null) { box.checked = false; return; }
+  box.disabled = true;
+  const st = await readConfig('state.json');   // starting fresh on a new channel
+  if (st.data && auto.settings && auto.settings.channel !== channel) {
+    await gh(`${repoPath()}/contents/config/state.json`, { method: 'DELETE', body: JSON.stringify({ message: 'Reset auto clips', sha: st.sha, branch: 'main' }) }).catch(() => {});
+  }
+  const ok = await saveSettings({ auto: true, channel, include_latest: latest, ...clipOpts() });
+  box.disabled = false;
+  if (!ok) { box.checked = false; return; }
+  drawAuto(null);
+  if (await kickAuto()) { LS.set('cm_autochk_' + me.id, Date.now()); toast(latest ? 'Auto clips on. Clipping your last stream now' : 'Auto clips on', 4000); }
+  setTimeout(async () => { const s2 = await readConfig('state.json').catch(() => ({})); drawAuto(s2.data); if (latest) loadRuns(); }, 60000);
+};
+$('autoChan').addEventListener('change', async () => {
+  if (!auto.settings || !auto.settings.auto) return;
+  const channel = $('autoChan').value.trim().replace(/^@/, '').toLowerCase();
+  if (/^[a-z0-9_]{3,25}$/.test(channel) && channel !== auto.settings.channel) {
+    const st = await readConfig('state.json');
+    if (st.data) await gh(`${repoPath()}/contents/config/state.json`, { method: 'DELETE', body: JSON.stringify({ message: 'Reset auto clips', sha: st.sha, branch: 'main' }) }).catch(() => {});
+    if (await saveSettings({ channel, include_latest: false })) { drawAuto(null); kickAuto(); toast('Now watching twitch.tv/' + channel); }
+  }
+});
+let optSave;
+document.querySelector('.maker').addEventListener('click', e => {
+  if (!e.target.closest('.chip,.font') || !auto.settings || !auto.settings.auto) return;
+  clearTimeout(optSave); optSave = setTimeout(() => saveSettings(clipOpts()), 1500);
+});
+$('alertOn').onchange = async () => {
+  const on = $('alertOn').checked;
+  const topic = on ? 'clearclips-' + [...crypto.getRandomValues(new Uint8Array(9))].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('') : null;
+  if (await saveSettings({ alert_topic: topic })) drawAuto(); else $('alertOn').checked = !on;
+};
+$('alertCopy').onclick = () => copyText($('alertTopic').textContent, 'Topic copied');
+$('alertTest').onclick = async () => {
+  try {
+    await fetch('https://ntfy.sh/' + auto.settings.alert_topic, { method: 'POST', body: 'Alerts are working. You’ll get one when clips are ready.', headers: { Title: 'ClearClips test', Tags: 'movie_camera', Click: location.href } });
+    toast('Test sent. Check your notifications');
+  } catch(e){ toast('Couldn’t send the test'); }
+};
+
 /* =========================================================
    Start
    ========================================================= */
-function refresh(){ loadRuns(); loadClips(); }
+function refresh(){ loadRuns(); loadClips(); loadAuto(); }
 $('refresh').onclick = refresh;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && me && $('sheet').classList.contains('hidden') && $('viewer').classList.contains('hidden')) refresh(); });
 
