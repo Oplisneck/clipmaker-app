@@ -406,6 +406,10 @@ details.help li{margin:6px 0}
         <button class="chip" data-opt="length" data-v="60" aria-pressed="false">60s</button>
         <button class="chip" data-opt="layout" data-v="fit" aria-pressed="true">Full frame</button>
         <button class="chip" data-opt="layout" data-v="crop" aria-pressed="false">Zoomed</button>
+        <button class="chip" data-opt="game" data-v="auto" aria-pressed="true" title="Reads the game from Twitch">Auto game</button>
+        <button class="chip" data-opt="game" data-v="gta" aria-pressed="false">GTA</button>
+        <button class="chip" data-opt="game" data-v="rocketleague" aria-pressed="false">Rocket League</button>
+        <button class="chip" data-opt="game" data-v="apex" aria-pressed="false">Apex</button>
       </div>
       <p class="smart-note" id="smartNote">Smart: each clip is as long as the moment needs, from the setup to the end of the reaction.</p>
       <div class="font-head"><b>Caption font</b><small id="fontName">Classic</small></div>
@@ -801,9 +805,11 @@ $('menuBtn').onclick = () => {
 /* =========================================================
    Make clips
    ========================================================= */
-const opts = { count: '10', length: '0', layout: 'fit' };
+const opts = { count: '10', length: '0', layout: 'fit', game: ['auto','gta','rocketleague','apex'].includes(LS.get('cm_game')) ? LS.get('cm_game') : 'auto' };
+document.querySelectorAll('.chip[data-opt="game"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === opts.game));
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   opts[c.dataset.opt] = c.dataset.v;
+  if (c.dataset.opt === 'game') LS.set('cm_game', opts.game);
   if ($('smartNote')) $('smartNote').classList.toggle('hidden', opts.length !== '0');
   document.querySelectorAll(`.chip[data-opt="${c.dataset.opt}"]`).forEach(x => x.setAttribute('aria-pressed', x === c));
 });
@@ -839,10 +845,15 @@ $('make').onclick = async () => {
   try {
     const send = inputs => gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
     const inputs = { url, count: opts.count, length: opts.length, layout: opts.layout, font: opts.font };
+    if (opts.game !== 'auto') inputs.game = opts.game;
     try { await send(inputs); }
-    catch(e){   // older clip makers don't know about fonts yet
-      if (e.status !== 422 || !/font|unexpected/i.test(e.message)) throw e;
-      delete inputs.font; await send(inputs); toast('Your clip maker needs an update for fonts, so this one uses Classic', 5000);
+    catch(e){   // older clip makers don't know about fonts or games yet
+      if (e.status !== 422 || !/font|game|unexpected/i.test(e.message)) throw e;
+      if (inputs.game && /game|unexpected/i.test(e.message)) {
+        delete inputs.game;
+        try { await send(inputs); toast('Your clip maker needs an update to pick the game, so it will guess from the title', 5000); }
+        catch(e2){ if (e2.status !== 422) throw e2; delete inputs.font; await send(inputs); toast('Your clip maker needs an update, so this one uses Classic and guesses the game', 5000); }
+      } else { delete inputs.font; await send(inputs); toast('Your clip maker needs an update for fonts, so this one uses Classic', 5000); }
     }
     toast('Making clips. They’ll show up here in about 15 minutes', 4500);
     $('url').value = ''; setTimeout(loadRuns, 4000);
@@ -1286,7 +1297,7 @@ async function kickAuto(){
   try { await gh(repoPath() + '/actions/workflows/auto-clip.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) }); return true; }
   catch(e){ if (e.status === 404) toast('Your clip maker needs an update for auto clips'); return false; }
 }
-function clipOpts(){ return { count: opts.count, length: opts.length, layout: opts.layout, font: opts.font }; }
+function clipOpts(){ return { count: opts.count, length: opts.length, layout: opts.layout, font: opts.font, game: opts.game }; }
 $('autoOn').onchange = async () => {
   const box = $('autoOn');
   if (!box.checked) { box.disabled = true; await saveSettings({ auto: false }); box.disabled = false; drawAuto(); return toast('Auto clips off'); }
