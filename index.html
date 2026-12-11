@@ -394,7 +394,7 @@ details.help li{margin:6px 0}
       <h1>Make clips</h1>
       <p>Paste a Twitch VOD link. Clips are ready in about 15 minutes, even if you close the app.</p>
       <div class="link-row">
-        <input id="url" inputmode="url" placeholder="twitch.tv/videos/…" autocapitalize="off" autocorrect="off" aria-label="Twitch VOD link">
+        <input id="url" inputmode="url" placeholder="Twitch VOD or YouTube link" autocapitalize="off" autocorrect="off" aria-label="Twitch VOD or YouTube link">
         <button class="paste" id="paste">Paste</button>
       </div>
       <div class="opts" role="group" aria-label="Options">
@@ -855,8 +855,10 @@ $('paste').onclick = async () => {
 };
 $('make').onclick = async () => {
   let url = $('url').value.trim();
-  if (/^twitch\.tv/.test(url) || /^www\.twitch\.tv/.test(url)) url = 'https://' + url;
-  if (!/^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d+/.test(url)) return toast('Paste a Twitch VOD link (twitch.tv/videos/…)');
+  if (/^((www\.|m\.)?twitch\.tv|(www\.|m\.)?youtube\.com|youtu\.be)\//.test(url)) url = 'https://' + url;
+  const twitch = /^https?:\/\/(www\.|m\.)?twitch\.tv\/videos\/\d+/.test(url);
+  const youtube = /^https?:\/\/((www\.|m\.)?youtube\.com\/(watch\?(.*&)?v=|live\/|shorts\/)|youtu\.be\/)[\w-]{11}/.test(url);
+  if (!twitch && !youtube) return toast('Paste a Twitch VOD link (twitch.tv/videos/…) or a YouTube video link');
   const b = $('make'); b.disabled = true; b.textContent = 'Starting…';
   try {
     const send = inputs => gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
