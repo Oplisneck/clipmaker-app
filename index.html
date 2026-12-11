@@ -406,6 +406,8 @@ details.help li{margin:6px 0}
         <button class="chip" data-opt="length" data-v="60" aria-pressed="false">60s</button>
         <button class="chip" data-opt="layout" data-v="fit" aria-pressed="true">Full frame</button>
         <button class="chip" data-opt="layout" data-v="crop" aria-pressed="false">Zoomed</button>
+        <button class="chip" data-opt="layout" data-v="facecam" aria-pressed="false" title="Your facecam on top, the game zoomed in below">Facecam top</button>
+        <button class="chip" data-opt="layout" data-v="facecam-below" aria-pressed="false" title="The game on top, your facecam below">Facecam below</button>
         <button class="chip" data-opt="game" data-v="auto" aria-pressed="true" title="Reads the game from Twitch">Auto game</button>
         <button class="chip" data-opt="game" data-v="gta" aria-pressed="false">GTA</button>
         <button class="chip" data-opt="game" data-v="rocketleague" aria-pressed="false">Rocket League</button>
@@ -805,11 +807,25 @@ $('menuBtn').onclick = () => {
 /* =========================================================
    Make clips
    ========================================================= */
-const opts = { count: '10', length: '0', layout: 'fit', game: ['auto','gta','rocketleague','apex'].includes(LS.get('cm_game')) ? LS.get('cm_game') : 'auto' };
+const LAYOUTS = ['fit','crop','facecam','facecam-below'];
+const opts = { count: '10', length: '0', layout: LAYOUTS.includes(LS.get('cm_layout')) ? LS.get('cm_layout') : 'fit', game: ['auto','gta','rocketleague','apex'].includes(LS.get('cm_game')) ? LS.get('cm_game') : 'auto' };
 document.querySelectorAll('.chip[data-opt="game"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === opts.game));
+document.querySelectorAll('.chip[data-opt="layout"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === opts.layout));
+/* Facecam layouts need a clip maker that has engine/facecam.py. Older copies get the full frame. */
+const camOK = {};
+async function layoutFor(layout){
+  if (!layout.startsWith('facecam') || !me) return layout;
+  if (!(me.id in camOK)) {
+    try { camOK[me.id] = (await gh(repoPath() + '/contents/engine/facecam.py?ref=main')).ok; } catch(e){ camOK[me.id] = e.status === 404 ? false : true; }
+  }
+  if (camOK[me.id]) return layout;
+  toast('Your clip maker needs an update for the facecam layout, so this uses Full frame', 5000);
+  return 'fit';
+}
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   opts[c.dataset.opt] = c.dataset.v;
   if (c.dataset.opt === 'game') LS.set('cm_game', opts.game);
+  if (c.dataset.opt === 'layout') LS.set('cm_layout', opts.layout);
   if ($('smartNote')) $('smartNote').classList.toggle('hidden', opts.length !== '0');
   document.querySelectorAll(`.chip[data-opt="${c.dataset.opt}"]`).forEach(x => x.setAttribute('aria-pressed', x === c));
 });
@@ -844,7 +860,7 @@ $('make').onclick = async () => {
   const b = $('make'); b.disabled = true; b.textContent = 'Starting…';
   try {
     const send = inputs => gh(repoPath() + '/actions/workflows/make-clips.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
-    const inputs = { url, count: opts.count, length: opts.length, layout: opts.layout, font: opts.font };
+    const inputs = { url, count: opts.count, length: opts.length, layout: await layoutFor(opts.layout), font: opts.font };
     if (opts.game !== 'auto') inputs.game = opts.game;
     try { await send(inputs); }
     catch(e){   // older clip makers don't know about fonts or games yet
@@ -1318,7 +1334,7 @@ $('autoOn').onchange = async () => {
   if (st.data && auto.settings && auto.settings.channel !== channel) {
     await gh(`${repoPath()}/contents/config/state.json`, { method: 'DELETE', body: JSON.stringify({ message: 'Reset auto clips', sha: st.sha, branch: 'main' }) }).catch(() => {});
   }
-  const ok = await saveSettings({ auto: true, channel, include_latest: latest, ...clipOpts() });
+  const ok = await saveSettings({ auto: true, channel, include_latest: latest, ...clipOpts(), layout: await layoutFor(opts.layout) });
   box.disabled = false;
   if (!ok) { box.checked = false; return; }
   drawAuto(null);
@@ -1337,7 +1353,7 @@ $('autoChan').addEventListener('change', async () => {
 let optSave;
 document.querySelector('.maker').addEventListener('click', e => {
   if (!e.target.closest('.chip,.font') || !auto.settings || !auto.settings.auto) return;
-  clearTimeout(optSave); optSave = setTimeout(() => saveSettings(clipOpts()), 1500);
+  clearTimeout(optSave); optSave = setTimeout(async () => saveSettings({ ...clipOpts(), layout: await layoutFor(opts.layout) }), 1500);
 });
 $('alertOn').onchange = async () => {
   const on = $('alertOn').checked;
