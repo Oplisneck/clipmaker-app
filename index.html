@@ -215,6 +215,16 @@ details.help li{margin:6px 0}
 .sheet .grab{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 14px}
 .sheet h3{font:400 28px/1 var(--display);margin:0 0 6px;letter-spacing:.01em}
 .sheet .row{display:flex;gap:10px;margin-top:10px}
+.sheet h4{font:800 15px var(--ui);margin:22px 0 4px;color:var(--ink)}
+.sheet .sub{font-size:13px;color:var(--mute);margin:0 0 6px}
+.trim{display:flex;align-items:center;gap:8px;margin-top:8px}
+.trim b{flex:0 0 46px;font-size:14px}
+.trim span{flex:1;text-align:center;font-weight:700;font-size:14px;color:#E3D3FF}
+.trim button{min-width:52px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.08);color:var(--ink);font-weight:800}
+.capedit{display:grid;grid-template-columns:44px 1fr;gap:6px 8px;align-items:center;margin-top:6px}
+.capedit small{color:var(--mute);font-size:12px;text-align:right}
+.capedit input,.sheet .tinput{width:100%;font:700 16px var(--ui);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .capbox{background:rgba(0,0,0,.3);border-radius:var(--r-md);padding:12px 14px;font-size:15px;margin-top:10px;-webkit-user-select:text;user-select:text}
 .count{font-size:12px;color:var(--mute);margin:6px 2px 0}
 .menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 4px;border-bottom:1px solid var(--line);font-weight:700;text-align:left}
@@ -1185,7 +1195,9 @@ $('vEdit').onclick = () => {
     <div class="field"><label for="eTitle">Title</label><input id="eTitle" maxlength="100" value="${esc(c.title)}"></div>
     <div class="field"><label for="eCap">Caption</label><textarea id="eCap" rows="4" style="width:100%;font:600 16px var(--ui);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px">${esc(c.caption || '')}</textarea>
       <div class="count" id="eCount"></div></div>
-    <div class="row"><button class="btn btn-sun" id="eSave">Save</button><button class="btn btn-soft" id="eCancel">Cancel</button></div>`);
+    <div class="row"><button class="btn btn-sun" id="eSave">Save</button><button class="btn btn-soft" id="eCancel">Cancel</button></div>
+    ${remakeHtml(b, c)}`);
+  wireRemake(b, c);
   const cnt = () => { const n = $('eCap').value.length; $('eCount').innerHTML = `${n} characters${n > 100 ? ' · <b style="color:#FFB3C1">YouTube cuts it at 100</b>' : ''}`; };
   cnt(); $('eCap').oninput = cnt;
   $('eCancel').onclick = () => { closeSheet(); $('vVideo').play().catch(() => {}); };
@@ -1196,6 +1208,81 @@ $('vEdit').onclick = () => {
     catch(e){ toast('Couldn’t save: ' + e.message); $('eSave').disabled = false; }
   };
 };
+/* ===== Stage 5: re-make a clip (trim, caption words, hook line, layout) in the cloud ===== */
+const LAYOUT_NAMES = { fit: 'Full frame', crop: 'Zoomed', facecam: 'Facecam top', 'facecam-below': 'Facecam below' };
+const guessLayout = c => c.layout || (c.cap_seam ? (c.cap_seam < 960 ? 'facecam' : 'facecam-below') : 'fit');
+const fmtT = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function remakeHtml(b, c){
+  const caps = (c.caps || []);
+  return `<h4>Trim and fix captions</h4>
+    <p class="sub">The cloud makes this clip again with your changes. About 3 minutes.</p>
+    <div class="trim"><b>Start</b><button data-tr="s" data-d="-1" aria-label="Start 1 second earlier">−1s</button><span id="rS">same</span><button data-tr="s" data-d="1" aria-label="Start 1 second later">+1s</button></div>
+    <div class="trim"><b>End</b><button data-tr="e" data-d="-1" aria-label="End 1 second earlier">−1s</button><span id="rE">same</span><button data-tr="e" data-d="1" aria-label="End 1 second later">+1s</button></div>
+    ${caps.length ? `<h4>Caption words</h4><p class="sub">Fix a word, or clear a line to drop it.</p>
+      <div class="capedit">${caps.map((x, i) => `<small>${fmtT(x[0])}</small><input data-cap="${i}" value="${esc(x[2])}" maxlength="40" aria-label="Caption at ${fmtT(x[0])}">`).join('')}</div>` : ''}
+    <h4>Hook line</h4><p class="sub">Shown at the top for the first 3 seconds. Leave it empty for none.</p>
+    <input class="tinput" id="rHook" maxlength="80" value="${esc(c.hook || '')}">
+    <h4>Layout</h4>
+    <div class="chips">${Object.entries(LAYOUT_NAMES).map(([v, n]) => `<button class="chip" data-lay="${v}" aria-pressed="${guessLayout(c) === v}">${n}</button>`).join('')}</div>
+    <div class="row"><button class="btn btn-sun" id="rGo">Re-make clip</button></div>`;
+}
+function wireRemake(b, c){
+  const st = { s: 0, e: 0, layout: guessLayout(c) };
+  const say = (k, v) => $(k === 's' ? 'rS' : 'rE').textContent = v === 0 ? 'same' : `${Math.abs(v)}s ${v < 0 ? 'earlier' : 'later'}`;
+  $('sheet').querySelectorAll('[data-tr]').forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.tr; st[k] = Math.max(-20, Math.min(20, st[k] + +btn.dataset.d)); say(k, st[k]);
+  });
+  $('sheet').querySelectorAll('[data-lay]').forEach(btn => btn.onclick = () => {
+    st.layout = btn.dataset.lay; $('sheet').querySelectorAll('[data-lay]').forEach(x => x.setAttribute('aria-pressed', x === btn));
+  });
+  $('rGo').onclick = async () => {
+    const edit = {};
+    if (st.s) edit.start = st.s;
+    if (st.e) edit.end = st.e;
+    const caps = (c.caps || []).map((x, i) => [x[0], x[1], ($('sheet').querySelector(`[data-cap="${i}"]`)?.value ?? x[2]).trim()]);
+    if (caps.some((x, i) => x[2] !== c.caps[i][2])) edit.caps = caps;
+    const hook = $('rHook').value.trim();
+    if (hook !== (c.hook || '')) edit.hook = hook;
+    if (st.layout !== guessLayout(c)) edit.layout = st.layout;
+    if (!Object.keys(edit).length) return toast('Nothing changed yet');
+    $('rGo').disabled = true;
+    try { await remakeClip(b, c, edit); }
+    catch(e){ toast(e.message, 5000); $('rGo').disabled = false; }
+  };
+}
+const remaking = {};
+async function remakeClip(b, c, edit){
+  const key = b.dir + '/' + c.file;
+  if (remaking[key]) throw new Error('This clip is already being re-made');
+  try {
+    await gh(repoPath() + '/actions/workflows/edit-clip.yml/dispatches', { method: 'POST',
+      body: JSON.stringify({ ref: 'main', inputs: { dir: b.dir, file: c.file, edit: JSON.stringify(edit) } }) });
+  } catch(e){
+    if (e.status === 404) throw new Error('Your clip maker needs an update for editing. Ask Claude to update it.');
+    throw e;
+  }
+  remaking[key] = true; closeSheet();
+  const before = c.edited || 0, t0 = Date.now();
+  const tell = msg => { if (cur && cur.key === key) hint(msg); else toast(msg); };
+  tell('Re-making this clip in the cloud. About 3 minutes. You can close this and keep going.');
+  try {
+    while (Date.now() - t0 < 15 * 60e3) {
+      await new Promise(r => setTimeout(r, 15000));
+      let meta;
+      try { meta = JSON.parse(await (await raw(`${b.dir}/meta.json`)).text()); } catch(e){ continue; }
+      const nc = (meta.clips || []).find(x => x.file === c.file);
+      if (nc && (nc.edited || 0) > before) {
+        Object.keys(cache).filter(p => p.startsWith(b.dir + '/' + c.file.replace(/\.mp4$/, ''))).forEach(p => { URL.revokeObjectURL(cache[p].url); delete cache[p]; });
+        await loadClips();
+        toast('Your edited clip is ready', 4000);
+        if (cur && cur.key === key) { closeViewer(); openViewer(key); }
+        return;
+      }
+      if (cur && cur.key === key) hint(`Re-making this clip in the cloud… ${Math.round((Date.now() - t0) / 1000)}s`);
+    }
+    toast('The edit is taking longer than usual. Check back in a few minutes.', 5000);
+  } finally { delete remaking[key]; }
+}
 $('vTrash').onclick = async () => {
   if (!confirm('Trash this clip? It’ll be deleted from the cloud.')) return;
   const k = cur.key; closeViewer();
