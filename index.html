@@ -152,6 +152,8 @@ details.help li{margin:6px 0}
 .tile .when{position:absolute;top:8px;left:8px;z-index:1;font-size:12px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(14,4,28,.6)}
 .tile .tick{position:absolute;top:8px;right:8px;z-index:2;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(14,4,28,.4);display:none}
 .selecting .tile .tick{display:block}
+.tile .score{position:absolute;top:8px;right:8px;z-index:1;font-size:12px;font-weight:900;padding:4px 8px;border-radius:999px;background:rgba(14,4,28,.6)}
+.selecting .tile .score{display:none}
 .tile.sel .tick{background:var(--pink);border-color:var(--pink)}
 .tile.sel .tick::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .tile.sel{outline:3px solid var(--pink);outline-offset:-3px}
@@ -952,7 +954,7 @@ function viewBatches(){
   const keep = (b, c) => filt === 'all' || (filt === 'posted' ? postedOn(b, c).length : !postedOn(b, c).length);
   let out = batches.map(b => ({ b, clips: b.meta.clips.filter(c => keep(b, c)) })).filter(x => x.clips.length);
   if (sortBy === 'hype') {
-    const all = out.flatMap(x => x.clips.map(c => ({ b: x.b, c }))).sort((p, q) => (q.c.hype || 0) - (p.c.hype || 0));
+    const all = out.flatMap(x => x.clips.map(c => ({ b: x.b, c }))).sort((p, q) => (q.c.ai_score || 0) - (p.c.ai_score || 0) || (q.c.hype || 0) - (p.c.hype || 0));
     return all.length ? [{ title: 'Biggest moments first', sub: all.length + ' clips', items: all }] : [];
   }
   return out.map(x => ({ title: x.b.meta.title, sub: `${ago(x.b.meta.created)} · ${x.clips.length}`, items: x.clips.map(c => ({ b: x.b, c })) }));
@@ -975,7 +977,7 @@ function render(){
       const key = b.dir + '/' + c.file;
       return `<button class="tile" data-key="${esc(key)}" aria-label="${esc(c.title)}">
         ${c.thumb && b.files[c.thumb] ? `<img data-thumb="${esc(b.dir + '/' + c.thumb)}" alt="">` : ''}
-        <span class="when">${esc(c.start)}</span>${postedOn(b, c).length ? '<span class="posted-tag">Posted</span>' : ''}<span class="tick"></span><span class="t">${esc(c.title)}</span></button>`;
+        <span class="when">${esc(c.start)}</span>${c.ai_score ? `<span class="score" title="Clip score">${esc(String(c.ai_score))}/10</span>` : ''}${postedOn(b, c).length ? '<span class="posted-tag">Posted</span>' : ''}<span class="tick"></span><span class="t">${esc(c.title)}</span></button>`;
     }).join('')}</div>`).join('');
   document.querySelectorAll('img[data-thumb]').forEach(async img => {
     try { img.src = await getImage(img.dataset.thumb); } catch(e){ img.remove(); }
@@ -1113,7 +1115,7 @@ async function openViewer(key){
   const { b, c } = hit; cur = { key, b, c, saved: false };
   $('viewer').classList.remove('hidden'); document.body.style.overflow = 'hidden';
   $('vTitle').textContent = c.title; $('vCap').textContent = capCaption(c.caption);
-  $('vMeta').textContent = `From ${c.start} · ${((b.files[c.file]?.size || 0) / 1e6).toFixed(0)} MB`;
+  $('vMeta').textContent = `From ${c.start} · ${((b.files[c.file]?.size || 0) / 1e6).toFixed(0)} MB` + (c.ai_score ? ` · Score ${c.ai_score}/10${c.why ? ': ' + c.why : ''}` : '');
   $('vHint').classList.add('hidden'); $('vLoading').classList.remove('hidden'); $('vVideo').removeAttribute('src');
   const nc = cussCount(c); cur.blur = nc > 0 && blurPref();
   $('vBlur').classList.toggle('hidden', !nc); drawBlurChip(nc);
