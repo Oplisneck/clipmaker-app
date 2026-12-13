@@ -460,7 +460,7 @@ details.help li{margin:6px 0}
     </div>
 
     <div class="section-head"><h2>Your clips</h2>
-      <div><button class="text-btn" id="selectBtn">Select</button> <button class="text-btn" id="refresh" aria-label="Refresh">Refresh</button></div></div>
+      <div><button class="text-btn" id="bestBtn">Best-of</button> <button class="text-btn" id="selectBtn">Select</button> <button class="text-btn" id="refresh" aria-label="Refresh">Refresh</button></div></div>
     <div class="filters"><div class="seg" id="filterSeg" role="group" aria-label="Show"><button data-f="all" aria-pressed="true">All</button><button data-f="todo" aria-pressed="false">To post</button><button data-f="posted" aria-pressed="false">Posted</button></div>
       <div class="seg" id="sortSeg" role="group" aria-label="Sort"><button data-s="new" aria-pressed="true">Newest</button><button data-s="hype" aria-pressed="false">Hype</button></div></div>
     <div id="clips"></div>
@@ -495,6 +495,7 @@ details.help li{margin:6px 0}
 <div class="selbar hidden" id="selbar">
   <b id="selCount">0 selected</b>
   <button class="btn btn-sun" id="selPost" style="min-height:46px">Post</button>
+  <button class="btn btn-soft" id="selBest" style="min-height:46px;width:auto">Best-of</button>
   <button class="btn btn-soft" id="selTrash" style="min-height:46px;width:auto">Trash</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1009,6 +1010,7 @@ function updateSel(){
   $('selbar').classList.toggle('hidden', !on);
   $('selCount').textContent = selected.size + ' selected';
   $('selPost').disabled = $('selTrash').disabled = !selected.size;
+  $('selBest').disabled = [...selected].filter(k => clipIndex[k] && clipIndex[k].b.meta.kind !== 'bestof').length < 2;
   $('selectBtn').textContent = on ? 'Done' : 'Select';
 }
 $('clips').addEventListener('click', e => {
@@ -1046,7 +1048,7 @@ async function removeClip(key){
    Shared "already posted" log (config/posted.json, also used by the PC app)
    ========================================================= */
 let welcomed = false, postedKeys = new Set();
-const postKey = (b, c) => `${b.meta.url || ''}|${c.start || ''}`;
+const postKey = (b, c) => b.meta.kind === 'bestof' ? `bestof|${b.dir}` : `${b.meta.url || ''}|${c.start || ''}`;
 const postedOn = (b, c) => ['youtube', 'tiktok'].filter(p => postedKeys.has(postKey(b, c) + '#' + p));
 async function loadPosted(){
   try {
@@ -1203,8 +1205,8 @@ $('vEdit').onclick = () => {
     <div class="field"><label for="eCap">Caption</label><textarea id="eCap" rows="4" style="width:100%;font:600 16px var(--ui);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px">${esc(c.caption || '')}</textarea>
       <div class="count" id="eCount"></div></div>
     <div class="row"><button class="btn btn-sun" id="eSave">Save</button><button class="btn btn-soft" id="eCancel">Cancel</button></div>
-    ${remakeHtml(b, c)}`);
-  wireRemake(b, c);
+    ${b.meta.kind === 'bestof' ? '' : remakeHtml(b, c)}`);
+  if (b.meta.kind !== 'bestof') wireRemake(b, c);
   const cnt = () => { const n = $('eCap').value.length; $('eCount').innerHTML = `${n} characters${n > 100 ? ' · <b style="color:#FFB3C1">YouTube cuts it at 100</b>' : ''}`; };
   cnt(); $('eCap').oninput = cnt;
   $('eCancel').onclick = () => { closeSheet(); $('vVideo').play().catch(() => {}); };
@@ -1215,6 +1217,25 @@ $('vEdit').onclick = () => {
     catch(e){ toast('Couldn’t save: ' + e.message); $('eSave').disabled = false; }
   };
 };
+/* ===== Stage 6: weekly best-of. One longer 16:9 video for YouTube, made in the cloud. Nothing is posted. ===== */
+function openBestOf(keys){
+  const picks = (keys || []).filter(k => clipIndex[k] && clipIndex[k].b.meta.kind !== 'bestof');
+  openSheet(`<h3>Best of the week</h3>
+    <p class="sub">${picks.length ? `Puts your ${picks.length} picked clips together, in the order you picked them,` : 'Picks the best clips from the last 7 days, skips break moments and anything saved twice, and puts them together'} as one longer video for YouTube, with an intro, titles and chapters. About 5 to 10 minutes. Nothing gets posted.</p>
+    <div class="row"><button class="btn btn-sun" id="bMake">Make it</button><button class="btn btn-soft" id="bCancel">Cancel</button></div>`);
+  $('bCancel').onclick = closeSheet;
+  $('bMake').onclick = async () => {
+    $('bMake').disabled = true;
+    try {
+      await gh(repoPath() + '/actions/workflows/best-of.yml/dispatches', { method: 'POST',
+        body: JSON.stringify({ ref: 'main', inputs: { days: '7', count: String(Math.max(8, Math.min(20, picks.length || 8))), pick: picks.join(',') } }) });
+      closeSheet(); toast('Making your best-of. It shows up with your clips when it’s done', 5000);
+    } catch(e){ toast(e.status === 404 ? 'Best-of isn’t switched on in your cloud yet' : 'Couldn’t start it: ' + e.message, 5000); $('bMake').disabled = false; }
+  };
+}
+$('bestBtn').onclick = () => openBestOf([]);
+$('selBest').onclick = () => { const keys = [...selected]; selected.clear(); document.body.classList.remove('selecting'); updateSel(); render(); openBestOf(keys); };
+
 /* ===== Stage 5: re-make a clip (trim, caption words, hook line, layout) in the cloud ===== */
 const LAYOUT_NAMES = { fit: 'Full frame', crop: 'Zoomed', facecam: 'Facecam top', 'facecam-below': 'Facecam below' };
 const guessLayout = c => c.layout || (c.cap_seam ? (c.cap_seam < 960 ? 'facecam' : 'facecam-below') : 'fit');
