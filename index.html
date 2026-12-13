@@ -297,6 +297,10 @@ details.help li{margin:6px 0}
 .maker{box-shadow:0 26px 60px -30px rgba(255,79,154,.6)}
 .tile{box-shadow:0 10px 24px -14px rgba(0,0,0,.85);transition:transform .2s}
 .tile:active{transform:scale(.97)}
+.tile .sound-tag{position:absolute;left:8px;z-index:1;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(255,196,64,.95);color:#2a1600}
+.selecting .tile .sound-tag{display:none}
+.sound-warn{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(255,196,64,.16);color:#ffd27a;font-weight:700}
+.sound-warn.hidden{display:none}
 .tile .posted-tag{position:absolute;left:8px;top:36px;z-index:1;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(92,242,255,.92);color:#062030}
 .auto,.run,.empty{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .sheet{background:rgba(34,9,63,.9)!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
@@ -478,6 +482,7 @@ details.help li{margin:6px 0}
     <h3><span id="vTitle"></span><button class="edit-btn" id="vEdit">Edit</button></h3>
     <p id="vCap"></p>
     <small id="vMeta"></small>
+    <small id="vSound" class="sound-warn hidden"></small>
     <div><button class="blurchip hidden" id="vBlur" aria-pressed="true"><i></i><span id="vBlurTxt">Blur cuss words</span></button></div>
     <div class="hint hidden" id="vHint"></div>
   </div>
@@ -987,7 +992,7 @@ function render(){
       const key = b.dir + '/' + c.file;
       return `<button class="tile" data-key="${esc(key)}" aria-label="${esc(c.title)}">
         ${c.thumb && b.files[c.thumb] ? `<img data-thumb="${esc(b.dir + '/' + c.thumb)}" alt="">` : ''}
-        <span class="when">${esc(c.start)}</span>${c.ai_score ? `<span class="score" title="Clip score">${esc(String(c.ai_score))}/10</span>` : ''}${postedOn(b, c).length ? '<span class="posted-tag">Posted</span>' : ''}<span class="tick"></span><span class="t">${esc(c.title)}</span></button>`;
+        <span class="when">${esc(c.start)}</span>${c.ai_score ? `<span class="score" title="Clip score">${esc(String(c.ai_score))}/10</span>` : ''}${postedOn(b, c).length ? '<span class="posted-tag">Posted</span>' : ''}${soundIssues(c).length ? `<span class="sound-tag" style="top:${postedOn(b, c).length ? 64 : 36}px">Check sound</span>` : ''}<span class="tick"></span><span class="t">${esc(c.title)}</span></button>`;
     }).join('')}</div>`).join('');
   document.querySelectorAll('img[data-thumb]').forEach(async img => {
     try { img.src = await getImage(img.dataset.thumb); } catch(e){ img.remove(); }
@@ -1120,12 +1125,14 @@ async function ensureClean(b, cs, say = () => {}){
    Viewer
    ========================================================= */
 let cur = null;   // { key, b, c, saved }
+function soundIssues(c){ return (c.audio || []).filter(x => x && x.kind !== 'fixed-quiet'); }
 async function openViewer(key){
   const hit = clipIndex[key]; if (!hit) return;
   const { b, c } = hit; cur = { key, b, c, saved: false };
   $('viewer').classList.remove('hidden'); document.body.style.overflow = 'hidden';
   $('vTitle').textContent = c.title; $('vCap').textContent = capCaption(c.caption);
   $('vMeta').textContent = `From ${c.start} · ${((b.files[c.file]?.size || 0) / 1e6).toFixed(0)} MB` + (c.ai_score ? ` · Score ${c.ai_score}/10${c.why ? ': ' + c.why : ''}` : '');
+  const si = soundIssues(c); $('vSound').textContent = si.length ? 'Check the sound: ' + si.map(x => x.text).join(' ') : ''; $('vSound').classList.toggle('hidden', !si.length);
   $('vHint').classList.add('hidden'); $('vLoading').classList.remove('hidden'); $('vVideo').removeAttribute('src');
   const nc = cussCount(c); cur.blur = nc > 0 && blurPref();
   $('vBlur').classList.toggle('hidden', !nc); drawBlurChip(nc);
